@@ -1,0 +1,13 @@
+include .gitignore .gitattributes LICENSE
+include QUICKSTART.md
+recursive-include third_party *.txt *.md *.json
+recursive-include gr00t_libero *.py *.json *.csv *.toml *.txt *.cu *.cpp *.cuh *.h *.patch LICENSE
+recursive-include experiments *.json
+recursive-include tests *.py
+recursive-include examples *.py *.sh
+recursive-include tools *.py
+recursive-include data *.json
+recursive-include .github *.yml
+prune build
+prune dist
+global-exclude __pycache__ *.py[cod]

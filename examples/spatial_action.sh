@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+    echo "Usage: spatial_action.sh WORK_DIR NEW_OUTPUT"
+    echo "Use the GR00T policy environment. WORK_DIR contains workspace/ and caches the Spatial bundle in inputs/."
+}
+
+if [[ ${1:-} == --help ]]; then
+    usage
+    exit 0
+fi
+if [[ $# != 2 ]]; then
+    usage >&2
+    exit 2
+fi
+
+work=$1
+output=$2
+if [[ ! -f "$work/workspace/SOURCE_RECEIPT.json" ]]; then
+    echo "Prepare $work/workspace using QUICKSTART.md before running this example." >&2
+    exit 1
+fi
+if [[ -e "$output" || -L "$output" ]]; then
+    echo "Choose a new output directory: $output" >&2
+    exit 1
+fi
+
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+python "$repo/gr00t_libero/download_inference.py" --output "$work/inputs"
+exec python "$repo/gr00t_libero/inference.py" \
+    --bundle "$work/inputs" --workspace "$work/workspace" --output "$output"
