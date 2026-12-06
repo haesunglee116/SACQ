@@ -1,8 +1,4 @@
-"""Prepare original SACQ2 fitting/search commands from path-only bindings.
-
-No model is loaded and no command is executed. The archival search runs to 1.25;
-its checkpoint2.00 is the SACQ2 selection, not its final allocation.csv.
-"""
+"""Prepare GR00T–LIBERO fitting and allocation commands from local input paths."""
 import argparse
 import csv
 import hashlib

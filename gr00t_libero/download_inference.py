@@ -15,6 +15,21 @@ except ImportError:  # Direct script invocation.
     from inference import sha, resolve
 
 
+def inference_settings(config):
+    """Return the fields that determine the bundle contents and execution."""
+    settings = config.copy()
+    if settings.get('schema') == 'sacq_a8_fixed_input_bundle_v1':
+        settings.pop('scope', None)  # Human-readable description of the fixed input.
+    return settings
+
+
+def download_identity(record):
+    manifest = record['manifest'].copy()
+    manifest.pop('description', None)
+    manifest['inference'] = inference_settings(manifest['inference'])
+    return dict(record, manifest=manifest)
+
+
 def materialize(manifest, output, *, local_model=None, local_processor=None, condition='sacq'):
     if manifest.get('schema') != 'sacq_inference_download_v1':
         raise ValueError('Unsupported download manifest')
@@ -28,7 +43,7 @@ def materialize(manifest, output, *, local_model=None, local_processor=None, con
     owner = output / 'DOWNLOAD_SPEC.json'
     identity = dict(manifest=manifest, condition=condition)
     if owner.exists():
-        if json.loads(owner.read_text()) != identity:
+        if download_identity(json.loads(owner.read_text())) != download_identity(identity):
             raise ValueError('Output belongs to a different download specification')
     elif any(output.iterdir()):
         raise ValueError('Use a new directory or resume this downloader\'s own output')

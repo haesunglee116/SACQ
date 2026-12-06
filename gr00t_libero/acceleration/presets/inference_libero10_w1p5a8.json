@@ -1,6 +1,6 @@
 {
   "schema": "sacq_inference_download_v1",
-  "description": "Final W1.5A8 fixed-input diagnostic, original action and RNG gates retained",
+  "description": "Run W1.5A8 inference on a LIBERO-10 observation and check the output.",
   "inference": {
     "schema": "sacq_a8_fixed_input_bundle_v1",
     "files": {
@@ -192,7 +192,7 @@
       "policy_noise_seed": 20260824
     },
     "source_contract_sha256": "c410023213f53e125a688deff56468c66b6c8c94adfb53ff2128659a1f5454d8",
-    "scope": "Existing fixed-input diagnostic; no rollout"
+    "scope": "Single LIBERO-10 observation with fixed policy noise"
   },
   "archive": {
     "url": "https://github.com/haesunglee116/SACQ/releases/download/inference-a8-v1/sacq_libero10_w1p5a8_fixed_input_v1.tar.gz?download=2",

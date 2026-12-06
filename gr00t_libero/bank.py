@@ -132,7 +132,7 @@ def write_inventory(spec_path, output_dir, *, check_payloads=False):
             dict(path=str(manifest),sha256=digest(manifest))]
     inputs.extend(dict(path=r['path'],sha256=r['sha256']) for r in result['artifacts'])
     (out/'inputs.json').write_text(json.dumps(inputs,indent=2)+'\n')
-    return dict(status='INVENTORY_PREPARED_NOT_SCIENTIFIC_APPROVAL',artifacts=len(result['artifacts']),
+    return dict(status='INVENTORY_PREPARED',artifacts=len(result['artifacts']),
                 bank_manifest=inputs[1],payload_headers_checked=check_payloads)
 
 

@@ -1,6 +1,5 @@
 {
-  "description": "Arguments extracted from the submitted calibration worker; not a universal paper preset or execution approval.",
-  "provenance": "gr00t_final_seed17_20260922/calibration_worker.py in the submission snapshot",
+  "description": "GR00T–LIBERO action calibration settings.",
   "training": {
     "limit": 640,
     "epochs": 12,

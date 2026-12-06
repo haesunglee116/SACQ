@@ -89,7 +89,7 @@ def aggregate(manifest, *, allow_partial=False):
                 expected=len(samples), completed=completed, successes=successes,
                 success_rate_pct=rate if not missing else None,
                 completed_success_rate_pct=rate, tasks=tasks, missing=missing, inputs=evidence,
-                meaning='Explicit episode-set aggregation; not an independent scientific protocol approval')
+                meaning='Aggregated over the episodes listed in the input manifest')
 
 
 
@@ -140,7 +140,7 @@ def from_plans(spec):
             samples.append(dict(path=str(path),expected=expected))
     return dict(schema='sacq_episode_results_v1',label=spec['label'],aggregation=spec['aggregation'],
                 samples=samples,plan_inputs=inputs,
-                meaning='Expected samples for supplied plans only; not benchmark coverage or execution approval')
+                meaning='Expected episodes from the supplied rollout plans')
 
 
 def main():

@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 
+from ..download_inference import inference_settings
 from .prepare import ROOT, contained, prepare, verify_prepared
 
 
@@ -28,7 +29,9 @@ def prepare_run(bundle, workspace, runtime, output, *, expected_manifest=None):
         raise ValueError('Expected the fixed-input A8 bundle')
     if expected_manifest is None:
         expected_manifest = json.loads((ROOT / 'presets/inference_libero10_w1p5a8.json').read_text())
-    if {k: v for k, v in cfg.items() if k != 'upstream'} != expected_manifest['inference']:
+    settings = inference_settings(cfg)
+    settings.pop('upstream', None)
+    if settings != inference_settings(expected_manifest['inference']):
         raise ValueError('Bundle specification differs from the published fixed-input release')
     preset = json.loads((ROOT / 'presets/final_w1p5a8.json').read_text())
     if cfg['source_contract_sha256'] != preset['original_contract_sha256']:

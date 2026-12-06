@@ -1,6 +1,6 @@
 {
   "schema": "sacq_inference_download_v1",
-  "description": "Representative Spatial W1.5A16 software example, not a new paper result",
+  "description": "Generate action chunks from a LIBERO Spatial observation batch with W1.5A16.",
   "inference": {
     "schema": "sacq_single_request_v1",
     "condition": "sacq",

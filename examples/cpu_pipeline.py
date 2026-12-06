@@ -1,4 +1,4 @@
-"""Tiny synthetic demonstration, not a VLA benchmark or paper preset.
+"""Fit and calibrate a vector-codebook linear layer on synthetic CPU inputs.
 
 Run from the repository root after installation: python -m examples.cpu_pipeline
 """
@@ -25,7 +25,6 @@ def main():
     corrected, correction = compensate_packed(
         packed, weight, second_moment, block_columns=64, damping=0.1)
     layer = QuantLinear(corrected, bias=None, device='cpu')
-    # Distinct learning rates are demonstration choices, not paper settings.
     optimizer = torch.optim.AdamW([
         {'params': [layer.codebook], 'lr': 1e-3},
         {'params': [layer.scales], 'lr': 1e-4},
@@ -42,7 +41,7 @@ def main():
         optimizer.step()
     after = float(loss().detach())
     print(json.dumps(dict(
-        scope='synthetic CPU demonstration only',
+        scope='synthetic CPU inputs',
         weight_shape=list(weight.shape), calibration_updates=8,
         index_report=correction, mse_before_calibration=before,
         mse_after_calibration=after,

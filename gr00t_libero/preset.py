@@ -1,7 +1,4 @@
-"""Apply recorded SACQ2 settings to explicit external job input bindings.
-
-This prepares builder specs only; it neither launches a job nor grants approval.
-"""
+"""Bind local inputs to the SACQ 2-bit index, calibration, and rollout settings."""
 import argparse
 import copy
 import hashlib

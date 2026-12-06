@@ -22,7 +22,7 @@ class CaptureInputTests(unittest.TestCase):
         result = prepare(self.spec)
         self.assertEqual([r['position'] for r in result['records']], [4, 1])
         self.assertTrue(all(len(r['sha256']) == 64 for r in result['records']))
-        self.assertIn('NOT_SCIENTIFIC_APPROVAL', result['status'])
+        self.assertEqual(result['status'], 'INPUT_REFERENCES_PREPARED')
 
     def test_missing_episode_provenance_is_not_inferred(self):
         del self.spec['requests'][0]['observations'][0]['base_seed']

@@ -26,7 +26,10 @@ class DownloadTests(unittest.TestCase):
     def test_materialize_resume_and_manifest_identity(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);m,model=self.fixture(root);out=root/'out'
+            m['inference'].update(schema='sacq_a8_fixed_input_bundle_v1', scope='Previous caption')
             materialize(m,out,local_model=model)
+            m['description'] = 'Updated instructions'
+            m['inference']['scope'] = 'Updated caption'
             materialize(m,out,local_model=model)
             self.assertEqual((out/'request.msgpack').read_bytes(),b'demo')
             different=copy.deepcopy(m);different['inference']['condition']='bf16'

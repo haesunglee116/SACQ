@@ -2,7 +2,7 @@
 
 Haesung Lee and Insu Han · KAIST
 
-[Paper](https://arxiv.org/abs/2610.41408) · [Project page](https://haesunglee116.github.io/SACQ_page/) · [Quickstart](QUICKSTART.md) · [Downloads](https://github.com/haesunglee116/SACQ/releases)
+[Paper](https://arxiv.org/abs/2610.41408) · [Project page and results](https://haesunglee116.github.io/SACQ_page/) · [Quickstart](QUICKSTART.md) · [Downloads](https://github.com/haesunglee116/SACQ/releases)
 
 SACQ compresses vision-language-action policies by fitting codebooks to the role of each projection and allocating bits according to their effect on the predicted action. This repository provides the GR00T N1.7 implementation, LIBERO calibration data, and inference examples for quantized policies.
 
@@ -27,15 +27,7 @@ The script downloads the pinned inputs, verifies their hashes, and prints `COMPL
 | LIBERO calibration observations | Load 576 training and 64 validation requests per suite for Spatial, Object, Goal, and Long. | [Four suite archives](https://github.com/haesunglee116/SACQ/releases/tag/calibration-v1) · [File manifest](data/libero_calibration/manifest.json) |
 | GR00T–LIBERO quantization pipeline | Run fitting, mixed-bit allocation, index reassignment, and action calibration with the required model and calibration inputs. | [Pipeline code](gr00t_libero/) · [SACQ2 preset](gr00t_libero/presets/gr00t_libero_sacq2_seed17.json) |
 
-The public pipeline currently supports GR00T N1.7 on LIBERO. The paper also reports SimplER and OpenVLA-OFT experiments.
-
-## Method
-
-![SACQ pipeline from structure-aware codebook fitting through mixed-bit allocation to index reassignment and action calibration](https://haesunglee116.github.io/SACQ_page/assets/method-overview.png)
-
-1. **Structure-aware codebook fitting.** Fit each layer's codebook using a metric derived from the projection's role. For example, the query metric accounts for how weight errors perturb attention logits. [Codebook fitting](sacq/vector_quantization.py)
-2. **Action-aware mixed-bit allocation.** Measure how much the final decoded action changes when one layer moves to its next lower-precision state. Use the increase in action error per bit saved to select a layer. [Allocation code](gr00t_libero/sources/libero_pro_eval/coord_descent_final_multisuite_2026_08_24.py)
-3. **Post-quantization refinement.** Reassign codeword indices with second-order error compensation. Then freeze the indices and optimize the codebooks and row-group scales against the BF16 policy's decoded actions. [Index reassignment](sacq/index_correction.py) · [Action calibration](gr00t_libero/sources/libero_pro_eval/quantization_analysis/workshop_metricv2_calibration_20260919/source/train_centroid_ft_2026_08_05.py)
+To try the quantization code locally, run the [CPU example](QUICKSTART.md#try-the-quantization-code-on-cpu). It fits a codebook for one linear layer, reassigns its indices, and calibrates the codebook and scales. To use your GR00T checkpoints and calibration inputs, start with the [codebook fitting setup](QUICKSTART.md#prepare-codebook-fitting-for-gr00t).
 
 ## Citation
 

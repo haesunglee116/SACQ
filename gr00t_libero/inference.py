@@ -1,4 +1,4 @@
-"""Single captured-request inference; no simulator, rollout or timing claim.
+"""Generate an action chunk from a saved observation batch.
 
 Run in a fresh policy-runtime process. Only load trusted model artifacts.
 """
@@ -128,7 +128,7 @@ def run(bundle, workspace, output):
         if not arrays or any(v.size == 0 or not np.isfinite(v).all() for v in arrays.values()):
             raise ValueError('Empty or nonfinite actions')
         np.savez(output / 'actions.npz', **arrays)
-        result = dict(status='COMPLETE', scope='single_request_inference_not_benchmark',
+        result = dict(status='COMPLETE', scope='single_request_inference',
                       condition=cfg['condition'], request_id=request['request_id'],
                       config_sha256=sha(bundle / 'inference.json'), entrypoint_sha256=sha(__file__),
                       source_receipt_sha256=sha(workspace / 'SOURCE_RECEIPT.json'),

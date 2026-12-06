@@ -42,7 +42,10 @@ class FullA8PackagingTests(unittest.TestCase):
     def test_templates_hashes_and_venv_path_are_preserved(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder); bundle, runtime = self.fixture(root)
-            command, env, cwd = prepare_run(bundle, root / 'work', runtime, root / 'out', expected_manifest={'inference': json.loads((bundle / 'inference.json').read_text())})
+            expected = json.loads((bundle / 'inference.json').read_text())
+            (bundle / 'inference.json').write_text(json.dumps(dict(expected, scope='Older display text')))
+            command, env, cwd = prepare_run(bundle, root / 'work', runtime, root / 'out',
+                                            expected_manifest={'inference': expected})
             self.assertEqual(command[0], runtime['python'])
             self.assertNotEqual(command[0], str(Path(runtime['python']).resolve()))
             cfg = json.loads((root / 'out/config/experiment.json').read_text())

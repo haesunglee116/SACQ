@@ -150,7 +150,7 @@ def prepare(workspace, gr00t_checkout=None, libero_checkout=None):
     atomic(workspace/'SOURCE_RECEIPT.json',{'sources':staged,
            'gr00t_revision':GR00T_REVISION if gr00t_checkout is not None else None,
            'libero_revision':LIBERO_REVISION if libero_checkout is not None else None})
-    return {'status':'SOURCES_STAGED_NOT_EXPERIMENT_READY','files':len(staged),'workspace':str(workspace)}
+    return {'status':'SOURCES_STAGED','files':len(staged),'workspace':str(workspace)}
 
 def load_config(path):
     cfg=json.loads(Path(path).read_text())

@@ -1,5 +1,5 @@
 {
-  "description": "Contract accepted by the submitted seed17 evaluation worker; no execution authorization is granted by this file.",
+  "description": "LIBERO rollout settings for the GR00T evaluation worker.",
   "rollout": {
     "environment_seed": 17,
     "policy_seed": 20260824,

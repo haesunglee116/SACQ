@@ -91,7 +91,7 @@ def main(argv=None):
     receipt = {'status': 'RUNNING', 'completed_commands': [],
                'requirements_sha256': hashlib.sha256(REQUIREMENTS.read_bytes()).hexdigest(),
                'sacq_wheel_sha256': hashlib.sha256(sacq_wheel.read_bytes()).hexdigest(),
-               'scope': 'Dependency installation only, not model or benchmark validation'}
+               'scope': 'Policy runtime dependencies'}
     def save():
         temp = artifacts / 'install_receipt.json.tmp'
         temp.write_text(json.dumps(receipt, indent=2) + '\n')

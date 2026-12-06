@@ -57,7 +57,7 @@ def prepare(spec):
         seen_ids.add(request_id); seen_positions.add(position); seen_paths.add(path)
     return {
         'schema': 'sacq_prepared_capture_inputs_v1',
-        'status': 'INPUT_REFERENCES_PREPARED_NOT_SCIENTIFIC_APPROVAL',
+        'status': 'INPUT_REFERENCES_PREPARED',
         'records': records,
         'order': 'Supplied order retained; no sorting, resampling or split assignment',
         'limitations': 'Episode provenance and payload request IDs are caller declarations. '

@@ -50,7 +50,7 @@ def main(argv=None):
                                            for key, value in locations.items()))
     (config/'configuration_receipt.json').write_text(json.dumps({
         'logger': report, 'LIBERO_CONFIG_PATH': str(config),
-        'scope': 'Path configuration only, not simulator or benchmark validation'}, indent=2)+'\n')
+        'scope': 'LIBERO simulator paths'}, indent=2)+'\n')
     print(f'Set LIBERO_CONFIG_PATH={config} in the simulator process environment.')
 
 

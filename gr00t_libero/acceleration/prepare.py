@@ -157,7 +157,7 @@ def main():
         if args.workspace is None or args.local_runtime is None:
             parser.error('--workspace and --local-runtime are required')
         result = prepare(args.workspace, args.local_runtime, include_bootstrap=args.include_bootstrap)
-        print(json.dumps({'status': 'SOURCE_PREPARED_NOT_GPU_VALIDATED', 'workspace': result['workspace']}))
+        print(json.dumps({'status': 'SOURCE_PREPARED', 'workspace': result['workspace']}))
 
 
 if __name__ == '__main__':

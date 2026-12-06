@@ -1,5 +1,5 @@
 {
-  "description": "Values transcribed from the submitted LIBERO index worker; not experiment approval.",
+  "description": "GR00T–LIBERO codeword index reassignment settings.",
   "index_settings": {
     "damping": 0.1,
     "block_columns": 128,
