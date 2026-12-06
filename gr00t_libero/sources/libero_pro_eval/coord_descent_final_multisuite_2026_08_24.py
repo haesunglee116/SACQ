@@ -10,7 +10,7 @@ import json
 import math
 import os
 import random
-import shutil
+import tempfile
 import subprocess
 import sys
 import time
@@ -394,11 +394,11 @@ def atomic_json(path: Path, value) -> None:
 
 
 def worker_main(args) -> None:
-    shard = [line for line in Path(args.shard_file).read_text().splitlines() if line]
-    all_candidates = [line for line in Path(args.candidate_file).read_text().splitlines() if line]
     work_dir = Path(args.work_dir)
-    replica = SuiteReplica(args.suite, args.device, args.requests_per_suite,
-                           all_candidates)
+    assignments = json.loads((work_dir / f"device_{args.device}.json").read_text())
+    candidates = Path(args.candidate_file).read_text().splitlines()
+    torch.cuda.set_device(args.device)
+    replica = None
     round_index = 0
     while not (work_dir / "stop.flag").exists():
         state_file = work_dir / f"round_{round_index}_state.csv"
@@ -410,59 +410,54 @@ def worker_main(args) -> None:
         floor = float(
             (work_dir / f"round_{round_index}_floor.txt").read_text()
         )
-        replica.cache.clear()
-        gc.collect()
-        replica.install(state)
-        base, deltas = replica.measure_deltas(shard, state, floor)
-        output = work_dir / (
-            f"round_{round_index}_result_{args.suite}_shard{args.shard_group}.json"
-        )
-        atomic_json(output, {
-            "suite": args.suite,
-            "shard_group": args.shard_group,
-            "base_err": base,
-            "deltas": deltas,
-        })
+        for suite, group in assignments:
+            if replica is None:
+                replica = SuiteReplica(suite, args.device, args.requests_per_suite, candidates)
+            shard = (work_dir / f"shard_{group}.txt").read_text().splitlines()
+            replica.cache.clear()
+            gc.collect()
+            replica.install(state)
+            base, deltas = replica.measure_deltas(shard, state, floor)
+            atomic_json(work_dir / f"round_{round_index}_result_{suite}_shard{group}.json", {
+                "suite": suite, "shard_group": group, "base_err": base, "deltas": deltas,
+            })
+            if len(assignments) > 1:
+                replica = None
+                gc.collect()
+                torch.cuda.empty_cache()
         round_index += 1
 
 
 class MultiSuitePool:
     def __init__(self, args, candidates: list[str], work_dir: Path):
         self.args = args
-        self.work_dir = work_dir
         self.round = 0
-        if work_dir.exists():
-            shutil.rmtree(work_dir)
-        work_dir.mkdir(parents=True)
+        work_dir.mkdir(parents=True, exist_ok=True)
+        work_dir = Path(tempfile.mkdtemp(prefix="workers-", dir=work_dir))
+        self.work_dir = work_dir
         candidate_file = work_dir / "candidates.txt"
         candidate_file.write_text("\n".join(candidates) + "\n")
         shards = [candidates[index::args.workers_per_suite]
                   for index in range(args.workers_per_suite)]
         self.procs = []
-        device = 0
-        for suite in SUITES:
-            for shard_group, shard in enumerate(shards):
-                shard_file = work_dir / f"shard_{shard_group}.txt"
-                if not shard_file.exists():
-                    shard_file.write_text("\n".join(shard) + "\n")
+        self.jobs = [(suite, group) for suite in SUITES for group in range(len(shards))]
+        for group, shard in enumerate(shards):
+            (work_dir / f"shard_{group}.txt").write_text("".join(name + "\n" for name in shard))
+        try:
+            for device in range(min(args.n_gpus, len(self.jobs))):
+                atomic_json(work_dir / f"device_{device}.json", self.jobs[device::args.n_gpus])
                 command = [
                     sys.executable, str(Path(__file__).resolve()), "--worker-mode",
-                    "--suite", suite, "--device", str(device),
-                    "--shard-group", str(shard_group),
-                    "--shard-file", str(shard_file),
-                    "--candidate-file", str(candidate_file),
-                    "--work-dir", str(work_dir),
-                    "--requests-per-suite", str(args.requests_per_suite),
-                    "--active-min-bit", str(args.min_bit),
+                    "--device", str(device), "--candidate-file", str(candidate_file),
+                    "--work-dir", str(work_dir), "--requests-per-suite", str(args.requests_per_suite),
                 ]
-                log_path = work_dir / f"worker_{suite}_shard{shard_group}.log"
-                log = log_path.open("w")
-                process = subprocess.Popen(command, stdout=log,
-                                           stderr=subprocess.STDOUT)
-                self.procs.append((suite, shard_group, process, log, log_path))
-                device += 1
-        expected = len(SUITES) * args.workers_per_suite
-        assert device == expected == args.n_gpus
+                log_path = work_dir / f"device_{device}.log"
+                with log_path.open("w") as log:
+                    process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
+                self.procs.append((process, log_path))
+        except BaseException:
+            self.shutdown()
+            raise
 
     def measure(self, state: dict[str, int], active_floor: float):
         # Workers read the floor from a small round sidecar, allowing moving
@@ -479,7 +474,8 @@ class MultiSuitePool:
         temporary.replace(state_file)
 
         results = []
-        for suite, shard_group, process, _, log_path in self.procs:
+        for index, (suite, shard_group) in enumerate(self.jobs):
+            process, log_path = self.procs[index % self.args.n_gpus]
             path = self.work_dir / (
                 f"round_{self.round}_result_{suite}_shard{shard_group}.json"
             )
@@ -534,12 +530,12 @@ class MultiSuitePool:
 
     def shutdown(self):
         (self.work_dir / "stop.flag").touch()
-        for _, _, process, log, _ in self.procs:
+        for process, _ in self.procs:
             try:
                 process.wait(timeout=30)
             except subprocess.TimeoutExpired:
-                process.terminate()
-            log.close()
+                process.kill()
+                process.wait()
 
 
 def parse_args():
@@ -564,8 +560,8 @@ def parse_args():
             "the higher-bpw scope can reduce the absolute scope gap."
         ),
     )
-    parser.add_argument("--workers-per-suite", type=int, default=2)
-    parser.add_argument("--n-gpus", type=int, default=8)
+    parser.add_argument("--workers-per-suite", type=int)
+    parser.add_argument("--n-gpus", type=int, help="Number of visible GPUs to use (default: all)")
     parser.add_argument("--requests-per-suite", type=int, default=10)
     parser.add_argument("--subset-size", type=int, default=0)
     parser.add_argument("--max-steps", type=int, default=0,
@@ -590,7 +586,15 @@ def main() -> None:
         return
 
     assert args.out, "--out is required"
-    assert args.n_gpus == len(SUITES) * args.workers_per_suite
+    available = torch.cuda.device_count()
+    if args.n_gpus is None:
+        args.n_gpus = available
+    if not 1 <= args.n_gpus <= available:
+        raise ValueError(f"Requested {args.n_gpus} GPUs, found {available} visible")
+    if args.workers_per_suite is None:
+        args.workers_per_suite = math.ceil(args.n_gpus / len(SUITES))
+    if args.workers_per_suite < 1:
+        raise ValueError("Expected a positive number of candidate shards per suite")
     assert 1 <= args.requests_per_suite <= 10
     vlm, dit, params, hot = load_candidates(args.subset_size)
     candidates = vlm + dit

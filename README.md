@@ -16,18 +16,18 @@ source "$work/policy/bin/activate"
 bash examples/spatial_action.sh "$work" "$work/action-example"
 ```
 
-The script downloads the pinned inputs, verifies their hashes, and prints `COMPLETE` after inference. In `$work/action-example/`, open `actions.npz` for the named action arrays and `result.json` for their shapes and input identities. Use a new output directory for each run.
+The script downloads the pinned inputs, verifies their hashes, and prints `COMPLETE` after inference. In `$work/action-example/`, open `actions.npz` for the named action arrays and `result.json` for their shapes and input identities. To use your images, pose and instruction, follow [Use your own observation](QUICKSTART.md#use-your-own-observation).
 
 ## Available artifacts
 
 | Artifact | What you can do with it | Download or source |
 |---|---|---|
-| GR00T N1.7 · LIBERO Spatial · W1.5A16 | Generate decoded actions from the released observation batch. | [Spatial inference bundle](https://github.com/haesunglee116/SACQ/releases/tag/inference-spatial-v1) |
+| GR00T N1.7 · LIBERO Spatial · W1.5A16 | Generate decoded actions from the example or your own LIBERO observation. | [Spatial inference bundle](https://github.com/haesunglee116/SACQ/releases/tag/inference-spatial-v1) |
 | GR00T N1.7 · LIBERO-10 · W1.5A8 | Check the action output and measure inference latency on a fixed input with the RTX 4090 kernel configuration. | [A8 inference bundle](https://github.com/haesunglee116/SACQ/releases/tag/inference-a8-v1) |
 | LIBERO calibration observations | Load 576 training and 64 validation requests per suite for Spatial, Object, Goal, and Long. | [Four suite archives](https://github.com/haesunglee116/SACQ/releases/tag/calibration-v1) · [File manifest](data/libero_calibration/manifest.json) |
 | GR00T–LIBERO quantization pipeline | Run fitting, mixed-bit allocation, index reassignment, and action calibration with the required model and calibration inputs. | [Pipeline code](gr00t_libero/) · [SACQ2 preset](gr00t_libero/presets/gr00t_libero_sacq2_seed17.json) |
 
-To try the quantization code locally, run the [CPU example](QUICKSTART.md#try-the-quantization-code-on-cpu). It fits a codebook for one linear layer, reassigns its indices, and calibrates the codebook and scales. To use your GR00T checkpoints and calibration inputs, start with the [codebook fitting setup](QUICKSTART.md#prepare-codebook-fitting-for-gr00t).
+To try the quantization code locally, run the [CPU example](QUICKSTART.md#try-the-quantization-code-on-cpu). It fits a codebook for one linear layer, reassigns its indices, and calibrates the codebook and scales. To use your GR00T checkpoints and calibration inputs, follow [Quantize your GR00T checkpoint](QUICKSTART.md#quantize-your-gr00t-checkpoint) to export an inference bundle using one or more GPUs.
 
 ## Citation
 

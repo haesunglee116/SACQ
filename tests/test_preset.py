@@ -93,7 +93,7 @@ class UpstreamPresetTests(unittest.TestCase):
         row = prepare('allocation', b, self.root/'plan')
         argv = row['commands'][0]['argv']
         self.assertEqual(argv[argv.index('--target-nominal-bits')+1], '1.25')
-        self.assertEqual(argv[argv.index('--n-gpus')+1], '8')
+        self.assertNotIn('--n-gpus', argv)
         self.assertTrue(any(p.endswith('allocation_ckpt2.00.csv') for p in row['outputs']))
         self.assertEqual(len(row['inputs']), 43)
 

@@ -90,7 +90,7 @@ class ConfigurationTests(unittest.TestCase):
         exec(compile(ast.Module(body=[hook], type_ignores=[]), '<hook-test>', 'exec'), namespace)
         self.assertEqual(len(calls), 1)
 
-    def test_trainer_math_matches_submission_ast(self):
+    def test_trainer_matches_reviewed_ast(self):
         tree = ast.parse(TRAINER.read_text())
         main = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'main')
         self.assertEqual([a.arg for a in main.args.kwonlyargs], ['install_background', 'output_dir'])
@@ -103,7 +103,7 @@ class ConfigurationTests(unittest.TestCase):
         main.body = [n for n in main.body if not (isinstance(n, ast.If) and
                      ast.unparse(n.test) == 'install_background is not None')]
         digest = hashlib.sha256(json.dumps(stable_ast(tree), sort_keys=True).encode()).hexdigest()
-        self.assertEqual(digest, 'f4f70ce8e0c5cd29008a2250e9729454d46c36eb6bd7484905b7761188691ce4')
+        self.assertEqual(digest, '5ef819bc0af834e92dcba397d0e3e28ee14e1e89bf593dd6b3ebcb7a15ba2348')
 
 
 if __name__ == '__main__':

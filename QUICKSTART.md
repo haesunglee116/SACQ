@@ -30,6 +30,18 @@ bash examples/spatial_action.sh "$work" "$work/action-1"
 
 A successful run prints `COMPLETE`. Open `$work/action-1/actions.npz` for the named action arrays and `$work/action-1/result.json` for their shapes and input identities. To repeat, reuse the same working directory and choose a fresh output such as `"$work/action-2"`.
 
+### Use your own observation
+
+Pass a saved LIBERO request as the third argument to the same script. To build one request from two 256 × 256 RGB camera images, supply the end-effector pose, both gripper joint positions, and the instruction from the same observation. The values below illustrate the input format. Replace them with your measured values.
+
+```bash
+python -m gr00t_libero.request_io \
+    --image front.png --wrist-image wrist.png \
+    --pose 0.42 0.10 0.23 0.0 1.57 0.0 --gripper 0.02 -0.02 \
+    --instruction "Pick up the bowl" --output "$work/my-observation.msgpack"
+bash examples/spatial_action.sh "$work" "$work/my-action" "$work/my-observation.msgpack"
+```
+
 ## Try the quantization code on CPU
 
 From the repository root, create a Python environment and install SACQ. This example uses a generated weight matrix and input activations.
@@ -44,38 +56,45 @@ python -m examples.cpu_pipeline
 
 The output shows the layer shape and the reconstruction error before and after calibration. Open [the example](examples/cpu_pipeline.py) to see how to call the codebook fitter, index reassignment, and calibration layer on tensors.
 
-## Prepare codebook fitting for GR00T
+## Quantize your GR00T checkpoint
 
-The 2-bit LIBERO preset takes four suite checkpoints, the Cosmos processor, and calibration requests. Prepare the GR00T workspace as above. In `fitting-inputs.json`, enter absolute paths on your machine:
+Use the policy environment and prepared workspace from the one-time setup. This workflow supports GR00T N1.7 BF16 checkpoints with the LIBERO Panda architecture and produces a 2-bit language/action A16 inference bundle for one selected suite. Supply a local inference checkpoint directory and the Cosmos processor. If you ran the Spatial example, its inputs are available at `$work/inputs/model` and `$work/inputs/processor`.
 
-```json
-{
-  "workspace": "/path/to/prepared/workspace",
-  "processor": "/path/to/cosmos-processor",
-  "models": {
-    "libero_spatial": "/path/to/models/spatial",
-    "libero_object": "/path/to/models/object",
-    "libero_goal": "/path/to/models/goal",
-    "libero_10": "/path/to/models/long"
-  },
-  "vlm_requests": "/path/to/language-fitting-requests",
-  "dit_requests": "/path/to/action-fitting-requests",
-  "output_root": "/path/to/quantization-outputs"
-}
-```
-
-Each request directory must contain exactly 64 selected `.msgpack` files. To prepare the fitting commands, use a new output directory:
+Download and unpack the four calibration archives into a common directory. Each suite supplies 640 ordered requests. The driver checks the input hashes and the train/validation split. [Calibration downloads](https://github.com/haesunglee116/SACQ/releases/tag/calibration-v1)
 
 ```bash
-python3 gr00t_libero/preset_stages.py fitting \
-  --bindings fitting-inputs.json --output-dir fitting-plan
+mkdir -p "$work/calibration"
+for suite in libero_spatial libero_object libero_goal libero_10; do
+    file="sacq_calibration_${suite}_20261029.tar.gz"
+    curl -fL --retry 3 "https://github.com/haesunglee116/SACQ/releases/download/calibration-v1/$file" -o "$work/$file"
+    tar -xzf "$work/$file" -C "$work/calibration"
+done
 ```
 
-The command writes `fitting-plan/stage-row.json` with the commands, input hashes, and expected outputs. To execute a configured pipeline stage, use its execution configuration with the driver:
+**Reuse the 2-bit allocation.** This fits codebooks and scalar weights to your checkpoint, reassigns indices, calibrates codebooks and scales, and writes the loadable bundle to `--output/bundle`. Use a fresh output directory with space for intermediate weights and the exported checkpoint. Select 16 fitting requests per suite by their zero-based indices in the training split. The sample selection in the command is an example for your own run. Indices accept comma-separated integers and inclusive ranges.
 
 ```bash
-python3 gr00t_libero/pipeline.py check --config /path/to/execution.json --stage fitting
-python3 gr00t_libero/pipeline.py run --config /path/to/execution.json --stage fitting
+python -m gr00t_libero.quantize \
+    --workspace "$work/workspace" --processor "$work/inputs/processor" \
+    --suite libero_spatial --model /path/to/your/libero-checkpoint \
+    --data-root "$work/calibration" --fit-train-indices 0-15 \
+    --output "$work/quantized"
+
+python -m gr00t_libero.inference \
+    --workspace "$work/workspace" --bundle "$work/quantized/bundle" \
+    --request "$work/my-observation.msgpack" --output "$work/quantized-action"
 ```
 
-The execution configuration supplies the workspace, policy Python executable, protocol manifest, and stage definitions. Use the generated stage row as its `stages.fitting` entry. [Pipeline driver](gr00t_libero/pipeline.py) · [2-bit preset](gr00t_libero/presets/gr00t_libero_sacq2_seed17.json)
+Omit `--request` to run the example observation included in the exported bundle. Add `--prepare-only` to the quantization command to check local inputs and write fitting and scalar plans on CPU. Use another fresh output directory for the GPU run.
+
+**Search for a new allocation.** Place one checkpoint in each of `$models/libero_spatial`, `$models/libero_object`, `$models/libero_goal`, and `$models/libero_10`. The four-suite search shares the Spatial language codebooks, fits action codebooks per suite and evaluates every candidate across all four suites. Select 10 additional training indices per suite for search. The driver refines and exports the suite you specify.
+
+```bash
+python -m gr00t_libero.quantize \
+    --workspace "$work/workspace" --processor "$work/inputs/processor" \
+    --suite libero_spatial --allocation search --models-root "$models" \
+    --data-root "$work/calibration" --fit-train-indices 0-15 --search-train-indices 16-25 \
+    --output "$work/searched"
+```
+
+**GPU selection.** Both modes use the visible NVIDIA GPUs on one host. Pass `--gpus 1` for serial execution or, for example, set `CUDA_VISIBLE_DEVICES=1,3,5` to use those three devices. Each worker loads a full policy during model-based stages, so one GPU must have enough memory for that stage. Calibration uses up to six GPUs for its global batch of six requests and keeps 1,152 optimizer steps. With fewer GPUs, workers process more requests per step. Different reduction orders can produce small floating-point differences.

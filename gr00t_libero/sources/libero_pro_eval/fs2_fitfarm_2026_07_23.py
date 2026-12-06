@@ -23,9 +23,10 @@ _open = {}
 def load_w(name, device):
     global idx
     if idx is None:
-        idx = json.loads((CKPT / "model.safetensors.index.json").read_text())["weight_map"]
+        index = CKPT / "model.safetensors.index.json"
+        idx = json.loads(index.read_text())["weight_map"] if index.exists() else {}
     key = name + ".weight"
-    f = idx[key]
+    f = idx[key] if idx else "model.safetensors"
     if f not in _open:
         _open[f] = safe_open(str(CKPT / f), framework="pt", device="cpu")
     return _open[f].get_tensor(key).to(device, torch.float32)

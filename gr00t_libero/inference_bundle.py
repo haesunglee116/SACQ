@@ -8,7 +8,10 @@ import copy
 import json
 from pathlib import Path
 import shutil
-from inference import sha
+try:
+    from .inference import sha
+except ImportError:
+    from inference import sha
 
 
 def export(spec, output):

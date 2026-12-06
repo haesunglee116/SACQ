@@ -72,10 +72,20 @@ def preflight(bundle, workspace):
     return cfg, plan
 
 
-def run(bundle, workspace, output):
+def custom_request(path):
+    try:
+        from .request_io import read_request
+    except ImportError:
+        from request_io import read_request
+    raw = Path(path).read_bytes()
+    return read_request(raw), hashlib.sha256(raw).hexdigest()
+
+
+def run(bundle, workspace, output, request_path=None):
     if sys.flags.optimize:
         raise ValueError('Python -O is unsupported: original installers use assertions')
     cfg, plan = preflight(bundle, workspace)
+    request, request_hash = custom_request(request_path) if request_path is not None else (None, cfg['files'][cfg['request']])
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     try:
@@ -119,7 +129,8 @@ def run(bundle, workspace, output):
         with torch.inference_mode():
             audit = install(core.model, plan, cfg['suite'])
             policy = Gr00tSimPolicyWrapper(core)
-            request = MsgSerializer.from_bytes(resolve(bundle, cfg['request']).read_bytes())
+            if request is None:
+                request = MsgSerializer.from_bytes(resolve(bundle, cfg['request']).read_bytes())
             random.seed(cfg['seed']); np.random.seed(cfg['seed']); torch.manual_seed(cfg['seed'])
             torch.cuda.manual_seed_all(cfg['seed'])
             print('Generating actions', flush=True)
@@ -129,7 +140,7 @@ def run(bundle, workspace, output):
             raise ValueError('Empty or nonfinite actions')
         np.savez(output / 'actions.npz', **arrays)
         result = dict(status='COMPLETE', scope='single_request_inference',
-                      condition=cfg['condition'], request_id=request['request_id'],
+                      condition=cfg['condition'], request_id=request['request_id'], request_sha256=request_hash,
                       config_sha256=sha(bundle / 'inference.json'), entrypoint_sha256=sha(__file__),
                       source_receipt_sha256=sha(workspace / 'SOURCE_RECEIPT.json'),
                       seed=cfg['seed'], denoising_steps=cfg['denoising_steps'],
@@ -149,14 +160,17 @@ def main():
     p.add_argument('--workspace', required=True, type=Path)
     p.add_argument('--output', type=Path)
     p.add_argument('--check', action='store_true', help='Hash/input checks only; no GPU imports')
+    p.add_argument('--request', type=Path, help='Use a local LIBERO observation batch instead of the bundled request')
     a = p.parse_args()
     if a.check:
         cfg, _ = preflight(a.bundle, a.workspace)
+        if a.request is not None:
+            custom_request(a.request)
         print(json.dumps(dict(status='INPUTS_VERIFIED', condition=cfg['condition'], gpu_tested=False)))
     else:
         if a.output is None:
             p.error('--output is required for inference')
-        run(a.bundle, a.workspace, a.output)
+        run(a.bundle, a.workspace, a.output, a.request)
 
 
 if __name__ == '__main__':

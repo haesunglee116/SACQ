@@ -42,12 +42,12 @@ def run(path):
     if not targets or len({t['layer'] for t in targets}) != len(targets):
         raise ValueError('Explicit unique target layer shard required')
     for t in targets:
-        if t['bits'] not in (3, 4) or t['scope'] not in ('vlm', 'dit'):
-            raise ValueError('Only allocation candidate layers at 3/4 bits')
+        if t['bits'] not in (3, 4) or t['scope'] not in ('vlm', 'dit', 'vision') or (t['scope'] == 'vision' and t['bits'] != 4):
+            raise ValueError('Expected 3/4-bit candidates or 4-bit vision layers')
     for label in ('model', 'processor'):
         root = Path(job[label]).resolve()
         refs = job[label+'_files']
-        if not refs or not root.is_dir() or any(not Path(r['path']).resolve().is_relative_to(root) for r in refs):
+        if not refs or not root.is_dir() or any(not Path(r['path']).is_relative_to(root) or '..' in Path(r['path']).parts for r in refs):
             raise ValueError('Checkpoint manifest must bind the configured '+label+' directory')
     for row in records + job['model_files'] + job['processor_files']:
         verify(row)

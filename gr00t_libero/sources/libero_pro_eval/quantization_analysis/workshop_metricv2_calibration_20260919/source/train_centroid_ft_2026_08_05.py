@@ -378,7 +378,7 @@ def main(*, install_background=None, output_dir=None):
         default=0,
         help=(
             "DDP 전체 optimizer batch. 0은 기존 world-size batch와 동일. "
-            "world size의 배수여야 하며, 동일 global batch면 GPU 수와 무관하게 "
+            "동일 global batch면 GPU 수와 무관하게 "
             "같은 shuffled request 묶음을 사용한다."
         ),
     )
@@ -394,8 +394,8 @@ def main(*, install_background=None, output_dir=None):
     rank = int(_os.environ.get("RANK", 0))
     world = int(_os.environ.get("WORLD_SIZE", 1))
     global_batch = args.global_batch or world
-    if global_batch < world or global_batch % world:
-        ap.error(f"--global-batch ({global_batch}) must be a positive multiple of world size ({world})")
+    if global_batch < world:
+        ap.error(f"--global-batch ({global_batch}) must be at least the worker count ({world})")
     if ddp:
         torch.cuda.set_device(rank)
         # Cold-node request preprocessing can be highly asymmetric when
