@@ -1,8 +1,4 @@
-"""Same fixed-demo timing: official Omni BF16 vs unchanged final SACQ A16.
-
-The direct official pipeline excludes server/scheduler/WebSocket overhead.
-Fresh fully optimized controls or common FA2 diagnostic; unchanged SACQ A16 payload.
-"""
+"""Build the fixed-input A8 policy and validate its inference outputs."""
 import argparse
 import hashlib
 import json
@@ -47,7 +43,7 @@ def main():
             tmp.write_bytes(blob);os.replace(tmp,dst)
             assert hashlib.sha256(dst.read_bytes()).digest()==hashlib.sha256(blob).digest()
         if args.arm=='sacq_basic':
-            from benchmark_a8_joint_pair_confirm_r1 import durable_numpy_save
+            from array_io import durable_numpy_save
             import numpy as np
             durable_numpy_save(out.with_name('previous_pipeline_sacq_actions.npy'),np.load(Path(source['directory'])/'previous_pipeline_sacq_actions.npy'))
         return
@@ -108,25 +104,20 @@ def main():
         packing=install(policy,plan,c['suite'])
         from omni_sacq_adapter_r2 import install_kernels
         kernel_receipt=install_kernels(policy,c)
-        print('PACKING_COMPLETE',packing['installed_codebook_layers'],flush=True)
         if c.get('native_reference_selection'):
             from omni_decode_simd_r3 import install as install_reference_decoder
             reference_selection=json.loads(Path(c['native_reference_selection']['path']).read_text())['layers']
             reference_decoder_receipt=install_reference_decoder(policy,reference_selection)
-            print('REFERENCE_DECODER_READY',reference_decoder_receipt['selected_layers'],flush=True)
     if packed and c.get('register_reference_selection'):
         from omni_decode_register_lut_r1 import install as install_register_reference
         reference_register_selection=json.loads(Path(c['register_reference_selection']['path']).read_text())['layers']
         with torch.inference_mode():
             reference_register_receipt=install_register_reference(policy,reference_register_selection)
-        print('REGISTER_REFERENCE_READY',reference_register_receipt['selected_layers'],flush=True)
     if packed and c.get('dictionary_reference_selection'):
         from omni_dictionary_decode_r1 import install as install_dictionary_reference
         reference_dictionary_selection=json.loads(Path(c['dictionary_reference_selection']['path']).read_text())['layers']
         with torch.inference_mode():
             reference_dictionary_receipt=install_dictionary_reference(policy,reference_dictionary_selection)
-        print('DICTIONARY_REFERENCE_READY',reference_dictionary_receipt['selected_scalar_layers'],flush=True)
-    print('POLICY_READY',args.arm,torch.__version__,flush=True)
     modalities=policy.modality_configs if omni else policy.get_modality_config()
     obs=rollout_bridge.nested(rollout_bridge.first_observation,policy)
     from types import SimpleNamespace
@@ -136,7 +127,7 @@ def main():
     for group in ['video','state']:
         for k,v in sorted(obs[group].items()):h.update(group.encode()+k.encode()+str(v.shape).encode()+str(v.dtype).encode()+v.tobytes())
     h.update(step.text.encode())
-    result=dict(arm=args.arm,status='RUNNING',diagnostic_only=True,input_sha256=h.hexdigest(),
+    result=dict(arm=args.arm,status='RUNNING',input_sha256=h.hexdigest(),
         protocol_sha256=final_model.sha(args.protocol),precision='SACQ final 1.5 nominal W / A16' if packed else 'BF16',hardware=torch.cuda.get_device_name(),
         torch_version=torch.__version__,runtime='official_vllm_omni_gr00t_pipeline' if omni else 'nvidia_native',
         measurement_scope='official component-derived model E2E; excludes server/scheduler/WebSocket',
@@ -172,7 +163,7 @@ def main():
         result['expected_all_rng']=expected_all_rng
         result['BF16_baseline_reused_not_recomputed']=True
 
-        from benchmark_a8_joint_pair_confirm_r1 import durable_numpy_save
+        from array_io import durable_numpy_save
         from perrow_int8_fast_policy_r3 import install as install_row,finish_validation as finish_row
         from compact_storage_a8_r5 import compact
         names=sorted(c['perrow_method']['projection_shapes'])
@@ -216,7 +207,7 @@ def main():
                 checks.append(dict(exact=True,max_abs=0.,relative_l2=0.))
             assert all_rng_snapshot()==expected_all_rng
             result['stages'].append(dict(stage=name,receipt=receipt,action_checks=checks,rng_exact=True,all_rng_exact=True))
-            atomic(out.with_name(args.arm+'_stages.json'),result['stages']);print('PERROW_STAGE_PASS',name,flush=True)
+            atomic(out.with_name(args.arm+'_stages.json'),result['stages'])
         from common_vision_rotary_fusion_r1 import install as install_rotary,finish_validation as finish_rotary
         result['common_vision_rotary']=install_rotary(policy,c);stage('vision_rotary_exact',result['common_vision_rotary']);result['common_vision_rotary_validation']=finish_rotary(policy,c)
         from common_language_qk_norm_fusion_r2 import install as install_qknorm,finish_validation as finish_qknorm

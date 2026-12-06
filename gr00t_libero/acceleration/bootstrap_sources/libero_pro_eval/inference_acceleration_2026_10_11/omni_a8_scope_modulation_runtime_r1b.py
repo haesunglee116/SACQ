@@ -6,7 +6,7 @@ implementation bypasses BF16 QKV fusion; its latency is not an FP8 ceiling.
 import types
 import torch
 from a8_rtn_r2 import Quantizer
-from fused_ffup_cutlass_probe_r1b import bitsha as _tensor_bitsha
+from fixed_input_runtime import bitsha as _tensor_bitsha
 
 def bitsha(x):
  # None is an absent optional payload, never invented zero-valued bytes.

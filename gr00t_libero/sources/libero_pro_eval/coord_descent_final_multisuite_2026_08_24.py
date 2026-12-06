@@ -1,17 +1,5 @@
 #!/usr/bin/env python3
-"""Final, suite-correct mixed-bit allocator for GR00T N1.7.
-
-This is deliberately separate from the 2026-08-23 ablation scripts.  It fixes
-four correctness problems that must not be inherited by the paper allocation:
-
-* every candidate delta is averaged over the four matching LIBERO checkpoints;
-* the 24 VLSA linears are kept as suite-specific HQQ4 background modules;
-* vector-codebook weights are reconstructed from packed state on CUDA in BF16;
-* the stopping constraint uses explicit serialized bytes (including VC shift).
-
-Eight workers mean four suites x two mirrored candidate shards.  A candidate is
-accepted only after exactly one measurement from every suite has arrived.
-"""
+"""Allocate mixed precision using decoded action errors across LIBERO suites."""
 from __future__ import annotations
 
 import argparse
@@ -42,18 +30,23 @@ SUITES = ("libero_10", "libero_goal", "libero_object", "libero_spatial")
 SUITE_ORDER = {suite: index for index, suite in enumerate(SUITES)}
 GROUP_SIZE = 64
 VECTOR_DIM = 4
-HQQ_SENTINEL_K = {90000: 4, 80000: 3}  # Legacy CSV IDs; candidates now use GPTQ.
+HQQ_SENTINEL_K = {90000: 4, 80000: 3}  # Scalar precision codes in allocation files.
 SCALAR_BANK = None
 
 sys.path.insert(0, str(PROJ))
 sys.path.insert(0, str(PROJ / "Isaac-GR00T-N1.7"))
-import coord_descent_alloc_setting1_improved_2026_08_23 as infra  # noqa: E402
-import coord_descent_floor_scope_persistent_2026_08_23 as legacy  # noqa: E402
+from allocation_actions import decoded_action_only, prepare_fast_round, measure_fast_exact
+from gr00t.data.embodiment_tags import EmbodimentTag
+from gr00t.policy.gr00t_policy import Gr00tPolicy
+from gr00t.eval.cosmos_quant_shim import quantize_gr00t_vlm27_dit4
+from quantized_modules import replace_embedding
+from vision_quantization import quantize_visual_linears
+from suite_checkpoints import local_ckpt
 from artifact_registry import KB, find_packed  # noqa: E402
 from gr00t.policy.server_client import MsgSerializer  # noqa: E402
-from measure_hotspot_protection_proxy import collate_request  # noqa: E402
+from policy_inputs import collate_request, move_to_device  # noqa: E402
 
-BIT_OF_K = {90000: 4.0, 80000: 3.0, **infra.BIT_OF_K, 8: 0.75}
+BIT_OF_K = {90000: 4.0, 80000: 3.0, 2048: 2.75, 1024: 2.50, 512: 2.25, 256: 2.00, 128: 1.75, 64: 1.50, 32: 1.25, 16: 1.00, 8: 0.75}
 LADDER = sorted(BIT_OF_K, reverse=True)
 DEFAULT_TARGET_PAYLOAD_BYTES = 432_236_942
 HOT_SPEC_FILE = QA / "vlm_hotspot11_new_2026_08_18_specs.txt"
@@ -260,8 +253,8 @@ class SuiteReplica:
         self.suite = suite
         self.device = torch.device(f"cuda:{device_id}")
         self.cache: dict[tuple[str, str, int], torch.Tensor] = {}
-        self.policy = infra.Gr00tPolicy(
-            infra.EmbodimentTag.resolve("LIBERO_PANDA"), infra.local_ckpt(suite),
+        self.policy = Gr00tPolicy(
+            EmbodimentTag.resolve("LIBERO_PANDA"), local_ckpt(suite),
             device=str(self.device), strict=True,
         )
         self.policy.model.eval()
@@ -272,17 +265,15 @@ class SuiteReplica:
             self.policy, suite, requests_per_suite
         )
 
-        # References must come from the corresponding suite checkpoint.  The
-        # old refs_val_hard_limit40 cache came entirely from spatial and is not
-        # legal here.
+        # Use the same suite checkpoint for the reference and candidate actions.
         self.refs = {}
         with torch.no_grad():
             for index in self.subset:
                 request_id, batch, action_input = self.batches[index]
-                action = legacy.decoded_action_only(
+                action = decoded_action_only(
                     self.policy,
-                    infra.move_to_device(batch, self.device, torch.bfloat16),
-                    infra.move_to_device(action_input, self.device, torch.bfloat16),
+                    move_to_device(batch, self.device, torch.bfloat16),
+                    move_to_device(action_input, self.device, torch.bfloat16),
                     seed=7000 + index,
                 ).to(torch.float64)
                 self.refs[request_id] = action
@@ -312,11 +303,11 @@ class SuiteReplica:
         # 24 VLSA linears become suite-native HQQ4.  Candidate DiT layers are
         # overwritten below, while VLSA remains fixed HQQ4.
         with hermetic_final_env():
-            infra.quantize_gr00t_vlm27_dit4(
+            quantize_gr00t_vlm27_dit4(
                 self.policy.model, group_size=GROUP_SIZE, device=str(self.device)
             )
-        infra.replace_embedding(self.policy.model, 4, GROUP_SIZE, True)
-        infra.quantize_visual_linears(
+        replace_embedding(self.policy.model, 4, GROUP_SIZE, True)
+        quantize_visual_linears(
             self.policy.model, nbits=4, group_size=GROUP_SIZE,
             device=str(self.device),
         )
@@ -371,14 +362,14 @@ class SuiteReplica:
 
     def measure(self, prepared=None, cached_vlm: bool = False) -> float:
         if prepared is None:
-            prepared = legacy.prepare_fast_round(self, self.subset)
-        return legacy.measure_fast_exact(
+            prepared = prepare_fast_round(self, self.subset)
+        return measure_fast_exact(
             self, self.subset, prepared, use_cached_vlm=cached_vlm
         )
 
     def measure_deltas(self, shard: list[str], state: dict[str, int],
                        min_bit: float):
-        prepared = legacy.prepare_fast_round(self, self.subset)
+        prepared = prepare_fast_round(self, self.subset)
         base = self.measure(prepared, False)
         deltas = {}
         for name in shard:
@@ -558,7 +549,7 @@ def parse_args():
                         default=DEFAULT_TARGET_PAYLOAD_BYTES)
     parser.add_argument("--target-nominal-bits", type=float, default=1.50)
     parser.add_argument("--start-k", type=int, default=90000, choices=LADDER,
-                        help="Final default is HQQ4; lower values are for smoke tests.")
+                        help="Starting candidate code on the precision ladder.")
     parser.add_argument("--min-bit", type=float, default=1.25,
                         choices=sorted(set(BIT_OF_K.values())))
     parser.add_argument("--refresh-every", type=int, default=100)
@@ -568,7 +559,7 @@ def parse_args():
         choices=("hard", "atomic-tie-global"),
         default="hard",
         help=(
-            "hard reproduces the original higher-actual-bpw scope rule; "
+            "hard selects the scope with higher actual bpw; "
             "atomic-tie-global searches both scopes when no legal move in "
             "the higher-bpw scope can reduce the absolute scope gap."
         ),
@@ -578,7 +569,7 @@ def parse_args():
     parser.add_argument("--requests-per-suite", type=int, default=10)
     parser.add_argument("--subset-size", type=int, default=0)
     parser.add_argument("--max-steps", type=int, default=0,
-                        help="Smoke-test stop; zero means run to byte budget.")
+                        help="Maximum number of allocation steps. Zero runs to the byte budget.")
     parser.add_argument("--resume-from", default="")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--worker-mode", action="store_true")
@@ -663,17 +654,8 @@ def main() -> None:
         return checkpoints[0] if checkpoints else args.target_nominal_bits
 
     floor = floor_for(next_target())
-    print(
-        f"[final-cd] suites={','.join(SUITES)} candidates={len(candidates)} "
-        f"params={total_params} target_bytes={args.target_payload_bytes} "
-        f"start_bytes={total_bytes()} floor={floor:.2f} "
-        f"VLSA=HQQ4x24/suite vision=HQQ4 embedding=HQQ4 "
-        f"packed_decoder=GPU_BF16 shift_accounted=yes "
-        f"exact_artifacts={artifact_count}",
-        flush=True,
-    )
     if args.dry_run:
-        print(f"[final-cd] DRY nominal={nominal():.6f} actual={actual():.6f} "
+        print(f"[allocation] DRY nominal={nominal():.6f} actual={actual():.6f} "
               f"scope=VLM:{actual(vlm):.6f}/DiT:{actual(dit):.6f}")
         return
 
@@ -686,8 +668,6 @@ def main() -> None:
         history.append({"step": 0, "proxy": base, "base_by_suite": bases,
                         "bytes": total_bytes(), "nominal": nominal(),
                         "actual": actual(), "floor": floor})
-        print(f"[final-cd] round0 proxy={base:.8f} by_suite={bases} "
-              f"deltas={len(deltas)} elapsed={time.time()-started:.0f}s", flush=True)
         step = 0
         since_refresh = 0
         global_tie_steps = 0
@@ -722,7 +702,6 @@ def main() -> None:
                 )
             selected_scope = max(available, key=lambda scope: (scope_now[scope], scope))
             selection_rows = available[selected_scope]
-            selection_reason = f"higher-{selected_scope}"
             if args.scope_policy == "atomic-tie-global" and len(available) == 2:
                 other_scope = next(scope for scope in available if scope != selected_scope)
                 gap_before = abs(scope_now[selected_scope] - scope_now[other_scope])
@@ -744,7 +723,6 @@ def main() -> None:
                     selection_rows = balancing_rows
                 else:
                     selection_rows = [row for rows in available.values() for row in rows]
-                    selection_reason = "atomic-tie-global"
                     global_tie_steps += 1
             cost, name, next_k = min(selection_rows,
                                      key=lambda row: (row[0], row[1]))
@@ -760,20 +738,13 @@ def main() -> None:
                 save(checkpoint_path)
                 old_floor = floor
                 floor = floor_for(next_target())
-                print(f"[final-cd] checkpoint={reached:.2f} step={step} "
+                print(f"[allocation] checkpoint={reached:.2f} step={step} "
                       f"nominal={nominal():.5f} actual={actual():.5f} "
                       f"bytes={total_bytes()} floor={old_floor:.2f}->{floor:.2f}",
                       flush=True)
                 if floor != old_floor:
                     since_refresh = args.refresh_every
 
-            if step % 50 == 0:
-                print(f"[final-cd] step={step} nominal={nominal():.5f} "
-                      f"actual={actual():.5f} bytes={total_bytes()} "
-                      f"scope=VLM:{actual(vlm):.5f}/DiT:{actual(dit):.5f} "
-                      f"last={name}->{BIT_OF_K[next_k]:.2f} cost={cost:.4e} "
-                      f"selection={selection_reason} "
-                      f"elapsed={time.time()-started:.0f}s", flush=True)
             if since_refresh >= args.refresh_every or not deltas:
                 base, deltas, bases = pool.measure(state, floor)
                 since_refresh = 0
@@ -781,10 +752,6 @@ def main() -> None:
                                 "base_by_suite": bases, "bytes": total_bytes(),
                                 "nominal": nominal(), "actual": actual(),
                                 "floor": floor})
-                print(f"[final-cd] refresh step={step} proxy={base:.8f} "
-                      f"by_suite={bases} deltas={len(deltas)} "
-                      f"elapsed={time.time()-started:.0f}s", flush=True)
-
         final_proxy, _, final_bases = pool.measure(state, floor)
         if not args.max_steps:
             assert total_bytes() <= args.target_payload_bytes
@@ -860,10 +827,10 @@ def main() -> None:
         }
         manifest_path = output.with_suffix(output.suffix + ".manifest.json")
         atomic_json(manifest_path, manifest)
-        print(f"[final-cd] FINAL proxy={final_proxy:.8f} by_suite={final_bases} "
+        print(f"[allocation] FINAL proxy={final_proxy:.8f} by_suite={final_bases} "
               f"nominal={nominal():.6f} actual={actual():.6f} "
               f"bytes={total_bytes()} steps={step}", flush=True)
-        print(f"[final-cd] saved {output} and {manifest_path}", flush=True)
+        print(f"[allocation] saved {output} and {manifest_path}", flush=True)
     finally:
         pool.shutdown()
 

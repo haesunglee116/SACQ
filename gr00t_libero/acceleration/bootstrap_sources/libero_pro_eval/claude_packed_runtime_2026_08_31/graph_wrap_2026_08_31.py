@@ -70,7 +70,7 @@ def _signature(args, kwargs):
     return tuple(sig)
 
 
-def graph_wrap_forward(module: torch.nn.Module, warmup: int = 3, verbose: bool = True):
+def graph_wrap_forward(module: torch.nn.Module, warmup: int = 3, verbose: bool = False):
     """Replace module.forward with a capture-on-first-stable-call version.
 
     Returns a status dict that the caller can inspect after a few calls:

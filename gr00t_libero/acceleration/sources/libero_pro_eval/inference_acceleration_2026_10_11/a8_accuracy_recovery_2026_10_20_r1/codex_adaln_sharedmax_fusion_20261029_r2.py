@@ -9,7 +9,7 @@ def extension():
   from torch.utils.cpp_extension import load
   p=Path(__file__).resolve().parent/'codex_adaln_sharedmax_20261029_r2'
   b=Path('@LOCAL_RUNTIME@/codex_adaln_sharedmax_20261029_r2_sm89');b.mkdir(exist_ok=True)
-  EXT=load(name='codex_adaln_sharedmax_20261029_r2',sources=[str(p/'binding.cpp'),str(p/'kernel.cu')],build_directory=str(b),extra_cflags=['-O3'],extra_cuda_cflags=['-O3','-lineinfo','--ptxas-options=-v','-gencode=arch=compute_89,code=sm_89'],verbose=True)
+  EXT=load(name='codex_adaln_sharedmax_20261029_r2',sources=[str(p/'binding.cpp'),str(p/'kernel.cu')],build_directory=str(b),extra_cflags=['-O3'],extra_cuda_cflags=['-O3','-lineinfo','--ptxas-options=-v','-gencode=arch=compute_89,code=sm_89'],verbose=False)
  return EXT
 
 def enable():

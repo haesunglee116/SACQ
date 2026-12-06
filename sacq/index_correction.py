@@ -110,7 +110,6 @@ def decode_fixed(p, device):
 
 def reconstruction_error(p, weight, H):
     # Unregularized layer-output MSE per output channel on captured inputs.
-    # Diagnostic only: never accept/reject/revert a layer based on this number.
     error = weight.float() - decode_fixed(p, weight.device)
     return float(((error @ H.float()) * error).sum(dtype=torch.float64) / weight.shape[0])
 

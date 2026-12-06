@@ -1,4 +1,4 @@
-"""Fixed-weight candidate only; every encoded weight is byte-gated."""
+"""Encode fixed weights and verify their bytes before installation."""
 import triton
 import triton.language as tl
 import triton.language.extra.cuda.libdevice as libdevice

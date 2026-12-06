@@ -6,7 +6,7 @@ from pathlib import Path
 import torch
 from a8_rtn_r2 import Quantizer
 from a8_cross_kv_native_joint_r4 import evaluate as native_joint
-from fused_ffup_cutlass_probe_r1b import bitsha
+from fixed_input_runtime import bitsha
 from omni_a8_scope_ffdown_runtime_r1 import exact
 
 def install(policy, c):

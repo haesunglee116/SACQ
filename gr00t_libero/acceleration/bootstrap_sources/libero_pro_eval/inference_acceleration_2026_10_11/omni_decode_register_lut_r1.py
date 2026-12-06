@@ -16,7 +16,7 @@ def extension():
         Path(BUILD).mkdir(parents=True,exist_ok=True)
         _module=load(name=NAME,sources=[str(Path(__file__).with_suffix('.cu'))],
             build_directory=BUILD,with_cuda=True,extra_cflags=['-O3'],
-            extra_cuda_cflags=['-O3','-lineinfo','-Xptxas=-v','-gencode=arch=compute_89,code=sm_89'],verbose=True)
+            extra_cuda_cflags=['-O3','-lineinfo','-Xptxas=-v','-gencode=arch=compute_89,code=sm_89'],verbose=False)
     return _module
 
 

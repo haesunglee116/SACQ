@@ -7,7 +7,7 @@ def extension():
  if EXT is None:
   from torch.utils.cpp_extension import load
   p=Path(__file__).parent/'vision_norm_int8_20261028_r1';b=Path('@LOCAL_RUNTIME@/vision_norm_int8_20261028_r1_sm89');b.mkdir(exist_ok=True)
-  EXT=load(name='vision_norm_int8_20261028_r1',sources=[str(p/'binding.cpp'),str(p/'kernel.cu')],build_directory=str(b),extra_cflags=['-O3'],extra_cuda_cflags=['-O3','-lineinfo','--ptxas-options=-v','-gencode=arch=compute_89,code=sm_89'],verbose=True)
+  EXT=load(name='vision_norm_int8_20261028_r1',sources=[str(p/'binding.cpp'),str(p/'kernel.cu')],build_directory=str(b),extra_cflags=['-O3'],extra_cuda_cflags=['-O3','-lineinfo','--ptxas-options=-v','-gencode=arch=compute_89,code=sm_89'],verbose=False)
  return EXT
 def enable(full_contract):
  import perrow_int8_fast_policy_r3 as fast

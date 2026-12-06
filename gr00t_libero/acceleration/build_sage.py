@@ -114,7 +114,7 @@ def build(source, output, cuda_home, max_jobs=2):
                   sources=[str(output / 'binding.cpp'), str(output / TARGET)],
                   extra_cflags=recipe['compiler_flags_from_pinned_setup']['CXX_FLAGS'],
                   extra_cuda_cflags=recipe['compiler_flags_from_pinned_setup']['NVCC_FLAGS'],
-                  build_directory=str(directory), with_cuda=True, verbose=True)
+                  build_directory=str(directory), with_cuda=True, verbose=False)
     def ref(path):
         path = Path(path).resolve()
         return {'path': str(path), 'sha256': digest(path.read_bytes())}

@@ -8,7 +8,7 @@ def ext():
  global _ext
  if _ext is None:
   bd='@LOCAL_RUNTIME@/codex_ffdecode_vec4rcpftz_build_r1';os.makedirs(bd,exist_ok=True)
-  _ext=load_inline('codex_ffdecode_vec4rcpftz_r1',cpp_sources=[CPP_SRC],cuda_sources=[CUDA_SRC],functions=['decode_pair_vec4rcpftz_r1','reciprocal_pair_r1'],extra_cuda_cflags=['-O3','-std=c++17','-gencode=arch=compute_89,code=sm_89','--fmad=false'],build_directory=bd,verbose=True)
+  _ext=load_inline('codex_ffdecode_vec4rcpftz_r1',cpp_sources=[CPP_SRC],cuda_sources=[CUDA_SRC],functions=['decode_pair_vec4rcpftz_r1','reciprocal_pair_r1'],extra_cuda_cflags=['-O3','-std=c++17','-gencode=arch=compute_89,code=sm_89','--fmad=false'],build_directory=bd,verbose=False)
  return _ext
 
 def validate_reciprocal(scales):

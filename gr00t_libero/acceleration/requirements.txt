@@ -1,5 +1,4 @@
-# Relevant dependencies observed in the validated A8 environment.
-# This is separate from the A16 environment; see INFERENCE.md.
+# Dependencies for the W1.5A8 runtime.
 torch==2.11.0+cu129
 vllm==0.24.0+cu129
 vllm-omni==0.24.1

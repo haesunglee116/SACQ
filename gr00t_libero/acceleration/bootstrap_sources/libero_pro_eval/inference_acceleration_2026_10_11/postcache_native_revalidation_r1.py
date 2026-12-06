@@ -18,7 +18,7 @@ def ref(path):
 
 
 def cache_hashes(stages):
-    from fused_ffup_cutlass_probe_r1b import bitsha
+    from fixed_input_runtime import bitsha
     result = {}
     for layer, row in enumerate(stages.cache.outputs):
         for step, value in enumerate(row):
@@ -33,7 +33,7 @@ def run(policy, body, references, c, rng_snapshot, expected_all_rng):
     import benchmark_inference as official
     from a8_sage_attention_adapter_r4 import begin_projection_revalidation
     from omni_a8_scope_ffdown_runtime_r1 import exact
-    from benchmark_a8_joint_pair_confirm_r1 import durable_numpy_save
+    from array_io import durable_numpy_save
 
     queries = c['warmup']+c['num_iterations']
     assert len(references) == queries == 25

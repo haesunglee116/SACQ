@@ -9,7 +9,7 @@ import triton
 import triton.language as tl
 from a8_rtn_r2 import Quantizer
 from a8_joint_pair_r1 import _fp8_rtn
-from fused_ffup_cutlass_probe_r1b import bitsha as _tensor_bitsha
+from fixed_input_runtime import bitsha as _tensor_bitsha
 
 def bitsha(x):
  # None is an absent optional payload, never invented zero-valued bytes.

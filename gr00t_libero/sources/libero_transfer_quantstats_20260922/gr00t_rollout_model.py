@@ -17,7 +17,7 @@ def validate_manifest(manifest):
 
 def install(model,plan,suite):
     import torch
-    from measure_dit_single_layer_downgrade_sensitivity import patched_env,replace_module
+    from quantized_modules import patched_env,replace_module
     from gr00t.eval.cosmos_quant_shim import quantize_gr00t_vlm27_dit4
     m=plan['workshop_model'];assert suite==plan['selected_suites'][0]
     validate_manifest(m)

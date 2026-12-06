@@ -8,7 +8,7 @@ import torch
 import triton
 from a8_rtn_r2 import Quantizer
 from omni_a8_scope_ffdown_runtime_r1 import exact, verified
-from fused_ffup_cutlass_probe_r1b import bitsha
+from fixed_input_runtime import bitsha
 
 def joint(x, m, sw, debug):
     import a8_joint_pair_r1 as fp8

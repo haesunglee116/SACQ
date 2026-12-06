@@ -29,7 +29,7 @@ def evaluate(x, members, names, scales, debug=False):
     details = {}
     if debug:
         assert not torch.cuda.is_current_stream_capturing()
-        from fused_ffup_cutlass_probe_r1b import bitsha
+        from fixed_input_runtime import bitsha
         details[names[0]] = bitsha(wq)
     yk = torch._scaled_mm(aq, wq.t(), sa, scales[names[0]], bias=kmod.bias, out_dtype=torch.bfloat16, use_fast_accum=False)
     if isinstance(yk, tuple):

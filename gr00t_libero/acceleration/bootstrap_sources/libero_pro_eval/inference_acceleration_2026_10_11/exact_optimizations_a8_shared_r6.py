@@ -1,4 +1,4 @@
-"""Exact-output candidate: stock GEMM, fused decode and fixed AdaLN modulations."""
+"""Configure fused decoding and fixed AdaLN modulation."""
 import torch
 from types import SimpleNamespace
 from transformers.feature_extraction_utils import BatchFeature

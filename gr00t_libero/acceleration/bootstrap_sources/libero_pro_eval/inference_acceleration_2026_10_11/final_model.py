@@ -1,8 +1,4 @@
-"""Install the final SACQ1.5 payload, never the historical n140 benchmark model.
-
-The caller supplies an existing rollout plan and node-local model/codec assets.
-No checkpoint, bit allocation, group size or teacher is chosen here.
-"""
+"""Install quantized GR00T weights for the requested inference condition."""
 import hashlib
 import json
 import sys

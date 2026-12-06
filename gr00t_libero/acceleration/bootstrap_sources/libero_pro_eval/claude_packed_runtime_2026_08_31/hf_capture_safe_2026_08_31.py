@@ -30,7 +30,7 @@ import deepstack_capture_safe_2026_08_31 as dsfix
 import fa_capture_safe_2026_08_31 as fafix
 
 
-def install_causal_mask_cache(verbose: bool = True) -> dict:
+def install_causal_mask_cache(verbose: bool = False) -> dict:
     import transformers.masking_utils as mu
 
     original = mu.create_causal_mask
@@ -71,7 +71,7 @@ def install_causal_mask_cache(verbose: bool = True) -> dict:
     return state
 
 
-def install_vision_cache(vision_model: torch.nn.Module, verbose: bool = True) -> dict:
+def install_vision_cache(vision_model: torch.nn.Module, verbose: bool = False) -> dict:
     """Cache the two vision-tower helpers that depend only on the image grid.
 
     `Qwen3VLVisionModel.rot_pos_emb` calls `.item()` on the grid extents and
@@ -120,7 +120,7 @@ def install_vision_cache(vision_model: torch.nn.Module, verbose: bool = True) ->
 
 
 def install_all(text_model, use_sdpa: bool = True, configs=(),
-                vision_model=None, verbose: bool = True) -> dict:
+                vision_model=None, verbose: bool = False) -> dict:
     """Apply every patch needed for capture. `configs` are the config objects to
     switch to SDPA and to turn the KV cache off on."""
     state = {"deepstack": dsfix.install(text_model, verbose=verbose),

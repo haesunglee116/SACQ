@@ -69,7 +69,7 @@ def run(path):
     spec = importlib.util.spec_from_file_location('scalar_trainer', trainer)
     ft = importlib.util.module_from_spec(spec); spec.loader.exec_module(ft)
     from gr00t.policy.server_client import MsgSerializer
-    from measure_hotspot_protection_proxy import collate_request, move_to_device
+    from policy_inputs import collate_request, move_to_device
     torch.cuda.reset_peak_memory_stats(); started = time.perf_counter()
     policy = ft.Gr00tPolicy(ft.EmbodimentTag.resolve('LIBERO_PANDA'), job['model'], device='cuda:0', strict=True)
     policy.model.requires_grad_(False).eval()

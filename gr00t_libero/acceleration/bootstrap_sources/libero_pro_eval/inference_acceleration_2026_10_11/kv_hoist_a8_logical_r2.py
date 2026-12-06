@@ -38,7 +38,7 @@ class KVHoist:
         self.step += 1
 
 
-def install(policy, verbose: bool = True) -> dict:
+def install(policy, verbose: bool = False) -> dict:
     state = KVHoist()
     blocks = policy.model.action_head.model.transformer_blocks
     patched = 0

@@ -55,6 +55,39 @@ class FullA8PackagingTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 prepare_run(bundle, root / 'work', runtime, root / 'out', expected_manifest={'inference': json.loads((bundle / 'inference.json').read_text())})
 
+    def test_source_inventory_rebinds_workspace_and_requires_external_files(self):
+        for missing in (False, True):
+            with self.subTest(missing=missing), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                bundle, runtime = self.fixture(root)
+                template = bundle / 'templates/bootstrap.json'
+                bootstrap = json.loads(template.read_text())
+                external = '@BUNDLE@/absent.json' if missing else '@CONFIG@/fixture.json'
+                bootstrap['sources'] = [
+                    {'path': '@WORKSPACE@/retired.py', 'sha256': 'ARCHIVED'},
+                    {'path': 'omitted_provenance:retired', 'sha256': 'ARCHIVED'},
+                    {'path': external, 'sha256': 'RENDERED'},
+                ]
+                template.write_text(json.dumps(bootstrap))
+                spec = bundle / 'inference.json'
+                cfg = json.loads(spec.read_text())
+                cfg['files']['templates/bootstrap.json'] = digest(template.read_bytes())
+                spec.write_text(json.dumps(cfg))
+                workspace = root / 'work'
+                output = root / 'out'
+                if missing:
+                    with self.assertRaises(FileNotFoundError):
+                        prepare_run(bundle, workspace, runtime, output, expected_manifest={'inference': cfg})
+                    continue
+                prepare_run(bundle, workspace, runtime, output, expected_manifest={'inference': cfg})
+                refs = json.loads((output / 'config/bootstrap.json').read_text())['sources']
+                staged = verify_prepared(workspace)['sources']
+                fixture = output / 'config/fixture.json'
+                expected = {str(workspace / row['file']): row['sha256'] for row in staged}
+                expected[str(fixture)] = digest(fixture.read_bytes())
+                self.assertEqual({ref['path']: ref['sha256'] for ref in refs}, expected)
+                self.assertIn('fixed_input_runtime.py', {Path(ref['path']).name for ref in refs})
+
     def test_input_tamper_fails_before_workspace_creation(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder); bundle, runtime = self.fixture(root)

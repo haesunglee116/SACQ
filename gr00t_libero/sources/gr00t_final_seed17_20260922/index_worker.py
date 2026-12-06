@@ -20,7 +20,7 @@ def main(path):
         cls.from_pretrained=classmethod(local)
     sp=importlib.util.spec_from_file_location('workshop_trainer',j['trainer']);ft=importlib.util.module_from_spec(sp);sp.loader.exec_module(ft)
     from gr00t.policy.server_client import MsgSerializer
-    from measure_hotspot_protection_proxy import collate_request,move_to_device
+    from policy_inputs import collate_request,move_to_device
     import sacq_compensation_stats_r1_2026_09_10 as stats
     import sacq_vector_compensation_core_r1_2026_09_10 as core
     from fixed_model import install
@@ -60,7 +60,7 @@ def main(path):
         core.assert_only_indices_changed(p['packed'],q)
         dest=out/'bank'/(hashlib.sha256(name.encode()).hexdigest()[:24]+'.pt');stats.atomic_torch(dest,{'packed':q})
         rr=dict(layer=name,path=str(dest),sha256=sha(dest),job_sha256=sha(path),indices_only_verified=True,report=report,hook_calls=m.calls,token_rows=m.rows)
-        save(out/(name+'.json'),rr);outputs.append(rr);del m,H,q,p;torch.cuda.empty_cache();print('LAYER_COMPLETE',name,flush=True)
+        save(out/(name+'.json'),rr);outputs.append(rr);del m,H,q,p;torch.cuda.empty_cache()
     save(out/'COMPLETE.json',dict(status='COMPLETE',requests=len(j['records']),outputs=outputs,job_sha256=sha(path)))
 if __name__=='__main__':main(sys.argv[1])
 

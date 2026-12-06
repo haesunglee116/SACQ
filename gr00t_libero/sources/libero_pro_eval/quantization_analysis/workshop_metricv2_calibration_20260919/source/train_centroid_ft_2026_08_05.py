@@ -1,17 +1,5 @@
 #!/usr/bin/env python3
-"""P1: end-to-end codebook centroid fine-tuning (AQLM-style, VLA variant).
-
-Frozen : assignment indices, all non-quantized weights (embed/vision/vlsa/bias/norm)
-Trained: codebook entries C (k x 4) and per-(row,group) scales of every packed
-         layer -- VLM 101 (shared) + DiT 226 (per suite), ~1-2M floats total.
-Loss   : || final_decoded_action_q(x) - final_decoded_action_bf16(x) ||^2
-         with fixed denoising seeds (same protocol as the proxy).
-Data   : captured requests (hard raw captures of this suite), refs computed
-         in-process with the bf16 model before quantization, cached to disk.
-
-Gate   : val relative error printed every eval; best checkpoint saved as
-         overlay-compatible dense dict for direct rollout evaluation.
-"""
+"""Calibrate codebooks and row-group scales against decoded GR00T actions."""
 from __future__ import annotations
 
 import argparse
@@ -32,23 +20,21 @@ PROJ = Path("@WORKSPACE@/libero_pro_eval")
 sys.path.insert(0, str(PROJ))
 sys.path.insert(0, str(PROJ / "Isaac-GR00T-N1.7"))
 
-from analyze_hqq_hadamard_mlp_outliers import quantize_weight_hqq  # noqa: E402
+from hqq_weights import quantize_weight_hqq  # noqa: E402
 from gr00t.data.embodiment_tags import EmbodimentTag  # noqa: E402
 from gr00t.eval.cosmos_quant_shim import quantize_gr00t_vlm27_dit4  # noqa: E402
 from gr00t.policy.gr00t_policy import Gr00tPolicy  # noqa: E402
-from measure_dit_single_layer_downgrade_sensitivity import patched_env, replace_embedding, replace_module  # noqa: E402
-from measure_dit_scalar_vs_vector_2026_07_17 import load_batches  # noqa: E402
-from measure_embedding_vision_quant_memory_v1 import quantize_visual_linears  # noqa: E402
-from measure_gr00t_dit_fullstack_proxy_2026_07_21 import VLM_ENV  # noqa: E402
-from measure_hotspot_protection_proxy import move_to_device  # noqa: E402
-from proxy_fast_2026_07_24 import local_ckpt  # noqa: E402
-from train_spinquant_r1r2_vla_objective import decode_action_torch_libero  # noqa: E402
+from quantized_modules import patched_env, replace_embedding, replace_module  # noqa: E402
+from action_batches import load_batches  # noqa: E402
+from vision_quantization import quantize_visual_linears  # noqa: E402
+from fitting_defaults import VLM_ENV  # noqa: E402
+from policy_inputs import move_to_device  # noqa: E402
+from suite_checkpoints import local_ckpt  # noqa: E402
+from decode_actions import decode_action_torch_libero  # noqa: E402
 
 
 def run_action_grad(policy, backbone_inputs, action_inputs, seed):
-    """Same computation as measure_hotspot_protection_proxy.run_outputs, but the
-    returned action keeps its autograd graph and stays on device (that helper
-    detaches to CPU, which silently kills training)."""
+    """Decode the action on device with gradients enabled."""
     ah = policy.model.action_head
     backbone_output = policy.model.backbone(backbone_inputs)
     features = ah._encode_features(backbone_output, action_inputs)
@@ -1005,10 +991,7 @@ def main(*, install_background=None, output_dir=None):
     # 재개 시: 과거 best 가 지금(latest 복원 직후) val 보다 좋을 수 있다.
     # best 를 과거 값으로 이어받아, 더 나빠진 상태가 best 오버레이를 덮지 않게 한다.
     best = v0 if resume_best is None else min(v0, float(resume_best))
-    # A fresh run must have a materialized step-0 best checkpoint.  Previously
-    # codebook_state.pt was written only after a strict validation improvement;
-    # if calibration never beat its initialization, final export silently used
-    # the last (worse) parameters while labelling them as the best state.
+    # Save step zero so the initial state can be selected at validation.
     save_initial_best = resume_payload is None
     step = 0
     log = [{"step": 0, "val": v0}]

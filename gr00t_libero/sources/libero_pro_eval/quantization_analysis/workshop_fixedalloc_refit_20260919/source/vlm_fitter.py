@@ -22,25 +22,25 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
-from measure_gr00t_qk_diag_action_proxy_2026_06_27 import (
+from attention_statistics import (
     collect_qk_calibration,
     input_metric_from_cache,
     load_batches,
 )
-from measure_gr00t_qk_diag_codebook_2026_06_27 import (
+from projection_codebooks import (
     layer_module_name,
     project_qk,
     quantize_vector_codebook,
     repeat_kv,
 )
-from measure_gr00t_qkfull_swiglu_combo_proxy_2026_07_11 import build_policy
-from measure_gr00t_swiglu_codebook_proxy_2026_07_11 import (
+from libero_policy import build_policy
+from mlp_statistics import (
     collect_mlp_inputs,
     mlp_name,
     proj_name,
     silu_derivative,
 )
-from proxy_fast_2026_07_24 import local_ckpt
+from suite_checkpoints import local_ckpt
 
 PROJ = Path("@WORKSPACE@/libero_pro_eval")
 QA = PROJ / "quantization_analysis"
@@ -256,7 +256,6 @@ def main() -> None:
         dense, packed = out if args.packed else (out, None)
         if use_rot:
             dense = unrot_w(dense, Ruse)
-        rel = float((dense - weight).norm() / weight.norm())
         if name in keep:
             if packed is not None:
                 payload = {"packed": packed}
@@ -269,7 +268,6 @@ def main() -> None:
                 temporary = output_path.with_name(f".{output_path.name}.tmp.{os.getpid()}")
                 torch.save(dense.to("cpu", torch.bfloat16), temporary)
                 os.replace(temporary, output_path)
-        print(f"[bg] {'rot ' if use_rot else '    '}{name.split('language_model.')[-1]:<40} rel={rel:.4f} saved={name in keep}", flush=True)
 
     policy = build_policy(local_ckpt(), args.device)
     batches = load_batches(policy, args.request_dir, args.limit)

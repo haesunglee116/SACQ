@@ -62,7 +62,7 @@ class RuntimeSourceTests(unittest.TestCase):
                 return self.generic_visit(node)
         tree=RemoveStrictHook().visit(tree)
         digest=hashlib.sha256(json.dumps(stable_ast(tree),sort_keys=True).encode()).hexdigest()
-        self.assertEqual(digest,'223925eea7de704a71642c20ca36182943ec9b2f2712fc1606e87e5b6e755933')
+        self.assertEqual(digest,'833ab52a51979796e0511a5432561d3f2543f08428e494cce22e2681bf388571')
 
     def test_model_manifest_uses_declared_counts_and_precision(self):
         path=ROOT/'sources/libero_transfer_quantstats_20260922/gr00t_rollout_model.py'

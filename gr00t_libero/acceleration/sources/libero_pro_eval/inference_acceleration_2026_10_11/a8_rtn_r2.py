@@ -1,9 +1,4 @@
-"""Diagnostic A8 adapters; existing compressed payloads remain immutable.
-
-Dynamic per-tensor absmax RTN. No dense weight cache and no silent BF16
-fallback for a requested real 8-bit GEMM. The fake paths are error probes,
-not speed implementations. Callers must supply an explicitly approved scope.
-"""
+"""Activation quantization adapters for compressed layers."""
 from dataclasses import dataclass
 import types
 

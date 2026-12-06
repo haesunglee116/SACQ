@@ -10,7 +10,7 @@ def extension():
   from torch.utils.cpp_extension import load
   p=Path(__file__).resolve().parent/'codex_norm3_regpack_20261029_r1'
   b=Path('@LOCAL_RUNTIME@/codex_norm3_regpack_20261029_r1_sm89');b.mkdir(exist_ok=True)
-  EXT=load(name='codex_norm3_regpack_20261029_r1',sources=[str(p/'binding.cpp'),str(p/'kernel.cu')],build_directory=str(b),extra_cflags=['-O3'],extra_cuda_cflags=['-O3','-lineinfo','--ptxas-options=-v','-gencode=arch=compute_89,code=sm_89'],verbose=True)
+  EXT=load(name='codex_norm3_regpack_20261029_r1',sources=[str(p/'binding.cpp'),str(p/'kernel.cu')],build_directory=str(b),extra_cflags=['-O3'],extra_cuda_cflags=['-O3','-lineinfo','--ptxas-options=-v','-gencode=arch=compute_89,code=sm_89'],verbose=False)
  return EXT
 
 def enable():

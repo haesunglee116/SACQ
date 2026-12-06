@@ -1,8 +1,4 @@
-"""Full-policy installation adapter for the approved packed-memory mode.
-
-This does not install rollout acceleration. Fresh process and whole-policy output
-validation are the caller's responsibility; no measured-memory value is inferred.
-"""
+"""Install packed quantized weights for the selected policy."""
 from pack_gptq_reference import pack_installed_gptq
 from pack_sacq_reference import pack_installed_sacq
 

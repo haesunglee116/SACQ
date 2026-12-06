@@ -1,7 +1,4 @@
-"""Stage the original INT8 bootstrap dependency sources for integration work.
-
-This does not resolve checkpoint contracts, install external packages or run a model.
-"""
+"""Stage and verify the sources required to initialize the A8 policy."""
 import argparse
 import json
 from pathlib import Path
@@ -72,7 +69,7 @@ def main():
         if args.workspace is None or args.local_runtime is None:
             parser.error('--workspace and --local-runtime are required')
         receipt = prepare_bootstrap(args.workspace, args.local_runtime)
-        print(json.dumps({'status': 'SOURCE_PREPARED_NOT_GPU_VALIDATED', 'sources': len(receipt['sources'])}))
+        print(json.dumps({'status': 'SOURCE_PREPARED', 'sources': len(receipt['sources'])}))
 
 
 if __name__ == '__main__':

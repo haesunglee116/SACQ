@@ -32,7 +32,7 @@ from __future__ import annotations
 import torch
 
 
-def install(text_model: torch.nn.Module, verbose: bool = True) -> dict:
+def install(text_model: torch.nn.Module, verbose: bool = False) -> dict:
     """Patch this instance's `_deepstack_process`. Returns a status/restore dict."""
     cls = type(text_model)
     original = cls._deepstack_process

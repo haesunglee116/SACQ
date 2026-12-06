@@ -22,43 +22,32 @@
   {
     "file": "libero_transfer_quantstats_20260922/gr00t_rollout_model.py",
     "original_sha256": "968680a5c254f1de2e1197672fbcc076fb9762b43759a6774e13f23c05a9501b",
-    "export_sha256": "c94eb3c7d0403289d229521b2523822ffa9021e061e0b8583421aaf7c0b31dc4",
-    "release_modification": "Explicit calibrated layer counts and per-layer frozen precision replace single-run constants; installation arithmetic unchanged. Remove unconditional diagnostic labeling for new runs."
+    "export_sha256": "2ab24ad4764f9bbb36e47e3f3aaf76221549c5c6590a928a249c565c8f5d97f5"
   },
   {
-    "file": "libero_pro_eval/measure_dit_single_layer_downgrade_sensitivity.py",
+    "file": "libero_pro_eval/quantized_modules.py",
     "original_sha256": "770a573e46cd16a69c8335b85981b5cbd22730fdebad006f6d40539e6fa043ad",
-    "export_sha256": "0d755d5465a0a8f0f1a91452ff19ac56bf1544ef96d92080673b4ac3a5254aa8"
+    "export_sha256": "710fa50049d21fa83c7473eac849fba43dbb10de323bb87dfecb6665e2c6a119"
   },
   {
-    "file": "libero_pro_eval/measure_embedding_vision_quant_memory_v1.py",
+    "file": "libero_pro_eval/vision_quantization.py",
     "original_sha256": "0a8c14c42395c41d59f68ddfa918a0e1bc827d9f142d6f82af8267d4b12fde80",
-    "export_sha256": "207a4a13899033b6acee2b9e47c4f082559104a3f11720af6e784a663c5af887"
+    "export_sha256": "4817aeed0ea64203688bff0a19e1e5d431b4f46dbbc7f3924939abd35de62299"
   },
   {
-    "file": "libero_pro_eval/measure_embedding_quant_memory_v1.py",
-    "original_sha256": "5b328eddcb12e74f66dfd3e9a39f404497090f0c7fb248a34deaa77749cc7c69",
-    "export_sha256": "6aeb2c922e9d0dd812decd0e3d85f9d9c69105964b1a72ac80a61d536a4b706c"
-  },
-  {
-    "file": "libero_pro_eval/measure_hotspot_protection_proxy.py",
+    "file": "libero_pro_eval/policy_inputs.py",
     "original_sha256": "4aa58c6967c7329cd816ea8cf142f2354e8aa154556d858ecc5e6ff25fc21c5c",
-    "export_sha256": "cf855cefb04bc965eede8a27f87d4863e1bb670158017736c48b135653c45b07"
+    "export_sha256": "53035fceee07a2b3661ed8a5faec14b42bb66516f75256cb1c52a1039519da0e"
   },
   {
-    "file": "libero_pro_eval/analyze_hqq_hadamard_mlp_outliers.py",
+    "file": "libero_pro_eval/hqq_weights.py",
     "original_sha256": "a455d70646d661c5e3118f05dc600d4747bb06dada34ae1444819af010286f1e",
-    "export_sha256": "cb9ce563f9f4af3f2c5d86a4eef0a75633a5a928a99007d44cb011c510980fdc"
+    "export_sha256": "dc9897c03fedff283a27606b718277a5ea871a78f129ccdd495c433e22193616"
   },
   {
-    "file": "libero_pro_eval/train_spinquant_r1r2_vla_objective.py",
+    "file": "libero_pro_eval/decode_actions.py",
     "original_sha256": "97adba871934d20afedc7d90e4df2ca2d0ae4bbab8c6ec3db9c2b34fc884d001",
-    "export_sha256": "97adba871934d20afedc7d90e4df2ca2d0ae4bbab8c6ec3db9c2b34fc884d001"
-  },
-  {
-    "file": "libero_pro_eval/spinquant_stiefel_optimizer.py",
-    "original_sha256": "cc9841c1250781ed7a00ab043402c3cd1f6c046af0247362973d7b14868014b7",
-    "export_sha256": "cc9841c1250781ed7a00ab043402c3cd1f6c046af0247362973d7b14868014b7"
+    "export_sha256": "dcfa4d52eb32ee18cca2982d8b35dc3e8d0f40246b27c6101b52d1403e1f2e02"
   },
   {
     "file": "libero_transfer_quantstats_20260922/oft_index_worker.py",
@@ -98,42 +87,27 @@
   {
     "file": "libero_pro_eval/coord_descent_final_multisuite_2026_08_24.py",
     "original_sha256": "7662213b34da58cc9352349e75d5c0a18cf54e81cc1a3a2a7041a6d70355e83c",
-    "export_sha256": "8259c755aa3347bffc0c02f58f4ea3d485c25849cb9b124ca9eeaa72a5379f65"
+    "export_sha256": "e610acf1e2609b67cbfdbff39c5e4af61577ed0d9164ff8fa59d445579e172e3"
   },
   {
-    "file": "libero_pro_eval/coord_descent_floor_scope_persistent_2026_08_23.py",
-    "original_sha256": "20f6bc0d24851c1eecc773a94603ec6e699f874d51fb3d6b36c4e787fd8eef14",
-    "export_sha256": "69589bf830374a0547ca64a32fb2efa5b59c683ba3463ca608686ce4cf103a18"
-  },
-  {
-    "file": "libero_pro_eval/coord_descent_alloc_setting1_improved_2026_08_23.py",
-    "original_sha256": "6cb99dea7650f59c56e518265d7e083b6bd2f08d326ee64ecfad706956aeac5f",
-    "export_sha256": "20d82e25a59fe5dcf5558879aa2d3ecf6de237e87da0ca81aee0748c3d262d8e"
-  },
-  {
-    "file": "libero_pro_eval/proxy_fast_2026_07_24.py",
+    "file": "libero_pro_eval/suite_checkpoints.py",
     "original_sha256": "11f02290ed43d5a2de99ea94a62794e532b0a3705fdc2b64885648963346b817",
-    "export_sha256": "485a9b1cdd992b21484630b6407b9c9a0b3fbf42c728a6ab364d60ff74a957bf"
+    "export_sha256": "3ec05de2937b3b13b21b4b48f3ac562301da1430045c50549e340b60b538d075"
   },
   {
-    "file": "libero_pro_eval/measure_gr00t_dit_fullstack_proxy_2026_07_21.py",
+    "file": "libero_pro_eval/fitting_defaults.py",
     "original_sha256": "898f47cca6103cddc894494a76c0659679801c938f3e15aaf03daf652bd15b78",
-    "export_sha256": "b13400d0c739294522683d8721e31f2d5f5895198dcd00412c0eb0b67e44c998"
+    "export_sha256": "b88e47721d038f5c3a8c987bbfee92312cd39062da88e3f43648cda46b016afc"
   },
   {
-    "file": "libero_pro_eval/measure_gr00t_qk_diag_codebook_2026_06_27.py",
+    "file": "libero_pro_eval/projection_codebooks.py",
     "original_sha256": "f889f298d773db98d25652be4430abefff066fcd658344c8dc9df005e4a91a72",
-    "export_sha256": "445ba98a291295be0050649732c37bea7579b22852a1a4dede646dcf0e0bd233"
+    "export_sha256": "a17201256ed511cdf3518eb6088c92f4005dbd1ff2bf9c2d1eb65c89f9d16b53"
   },
   {
-    "file": "libero_pro_eval/measure_dit_scalar_vs_vector_2026_07_17.py",
+    "file": "libero_pro_eval/action_batches.py",
     "original_sha256": "049b25e1ab09b5426ebc21bab1582b3db0980b3899c1fec581b7e699ef72f593",
-    "export_sha256": "27533ea3c20d8539b50d8ce79ea5e4d36af2c323e8da870a04e247dd00691d11"
-  },
-  {
-    "file": "libero_pro_eval/measure_codebook_mechanism_ab_2026_06_16.py",
-    "original_sha256": "a4865c96692526fcb3ab07495222770144cb84ecd274a98e25f025b0f56c4ac9",
-    "export_sha256": "ac6c062a432eceb4ba80d97c5f6994f1bad3160cff83c29b6f1a404e438722d7"
+    "export_sha256": "19d4c4ed84743e6973de51d4775165a9c022f401ec3b8f98c1fee7921b522c3d"
   },
   {
     "file": "libero_pro_eval/artifact_registry.py",
@@ -158,26 +132,22 @@
   {
     "file": "gr00t_final_seed17_20260922/simulator_profile.py",
     "original_sha256": "83f676bed8b095e111012fc1ff8ca6fa8e32f44ec3c6e9944457fcbd422da5c0",
-    "export_sha256": "187fa39cfef6f2cd20cdfbe51e273a838540edbf59fd68cb238adc468ab747f4",
-    "release_modification": "Normal import of materialized runtime instead of live source rewriting."
+    "export_sha256": "187fa39cfef6f2cd20cdfbe51e273a838540edbf59fd68cb238adc468ab747f4"
   },
   {
     "file": "gr00t_final_seed17_20260922/model_install.py",
     "original_sha256": "f4374087da1e3fddd0569e532ea363604677bab7a862c5eaa0d7fbc38291f5aa",
-    "export_sha256": "5b18b87882976f931c8667c3588bbb7541dd798df87f991ad4dccfff69420413",
-    "release_modification": "Explicit calibrated layer counts and per-layer frozen precision replace single-run constants; installation arithmetic unchanged."
+    "export_sha256": "5b18b87882976f931c8667c3588bbb7541dd798df87f991ad4dccfff69420413"
   },
   {
     "file": "gr00t_final_seed17_20260922/rollout_worker.py",
     "original_sha256": "138bdc28e70b6ce4027b386d93d9c7aca7cfea46909b79203ad88d156e250b4b",
-    "export_sha256": "9bbf07da4c990f88721bc47223daa1db8c0b46cdf5726146d6e52502ec56f404",
-    "release_modification": "Normal import of materialized runtime instead of live source rewriting. Remove unconditional diagnostic labeling for new runs."
+    "export_sha256": "9bbf07da4c990f88721bc47223daa1db8c0b46cdf5726146d6e52502ec56f404"
   },
   {
     "file": "gr00t_final_seed17_20260922/calibration_worker.py",
     "original_sha256": "9a5e651b43023ba72f9e3faee3c500f6ce4fd31373a31115be81144e1e9e7701",
-    "export_sha256": "a74e5f97612225e35738cd6311cc44ded38da02eacbd21cf965bbe22b89df098",
-    "release_modification": "Explicit calibration configuration, background-install callback and output directory; numeric body preserved. Remove unconditional diagnostic labeling for new runs."
+    "export_sha256": "a74e5f97612225e35738cd6311cc44ded38da02eacbd21cf965bbe22b89df098"
   },
   {
     "file": "gr00t_final_seed17_20260922/fixed_model.py",
@@ -187,8 +157,7 @@
   {
     "file": "gr00t_final_seed17_20260922/index_worker.py",
     "original_sha256": "e8edf6d4708845f5a5d8a86334ce67cc0e2c3990eb6a2ba92a01413373dc9d5e",
-    "export_sha256": "20c8dc617b5bad74659a1d94ada34ad7b3958557ef174261d815bd34040f22d1",
-    "release_modification": "Progress and completion request counts use supplied records; numerical operations unchanged. Remove unconditional diagnostic labeling for new runs."
+    "export_sha256": "2af0ccc3bf0610299541baf3611f8c1bb95d2ee811ac90871e3c7433e76eda0c"
   },
   {
     "file": "simplerenv_n17_feasibility_2026_08_27/sacq_compensation_stats_r1_2026_09_10.py",
@@ -198,66 +167,57 @@
   {
     "file": "simplerenv_n17_feasibility_2026_08_27/sacq_vector_compensation_core_r1_2026_09_10.py",
     "original_sha256": "3cc01b537e783063231cb18ee8f0d531897345963a9c156ed9a0871885ec692f",
-    "export_sha256": "3cc01b537e783063231cb18ee8f0d531897345963a9c156ed9a0871885ec692f"
+    "export_sha256": "89a261c2d4a377a98d8ef037850ada9a06df506614cc04956412b8b7baebdf45"
   },
   {
     "file": "libero_pro_eval/quantization_analysis/workshop_metricv2_calibration_20260919/source/centroid_ft_cached_batches_launcher_2026_08_26.py",
     "original_sha256": "d6435a1aa6326171e6318d25454ea3c1561276a5089eeeb35b31faedac4e3e5d",
-    "export_sha256": "5b81c52d8c529fd449c330d4edc1e79df4d916912578797f33a005ce9cea455a",
-    "release_modification": "Explicit calibration configuration, background-install callback and output directory; numeric body preserved."
+    "export_sha256": "5b81c52d8c529fd449c330d4edc1e79df4d916912578797f33a005ce9cea455a"
   },
   {
     "file": "libero_pro_eval/quantization_analysis/workshop_metricv2_calibration_20260919/source/train_centroid_ft_2026_08_05.py",
     "original_sha256": "5acd26d99d98473903fd6705295dc169c7ae94a044cd425623bd1261211f8d79",
-    "export_sha256": "d0ab8dd3849c0c549fe3cb7746a81fd6a924e407b2dc99fe5610db5fa7e97766",
-    "release_modification": "Explicit calibration configuration, background-install callback and output directory; numeric body preserved."
+    "export_sha256": "ce325b6a6bfea44bbd4875cac8d6a63337082ac9cabb450b81fa3b3dd5a630d0"
   },
   {
     "file": "libero_pro_eval/quantization_analysis/workshop_fixedalloc_refit_20260919/source/dit_metrics.py",
     "original_sha256": "8c841edd787de4ae1aef43d4dbe62e290dee53d4245a26744f899664f710ca3b",
-    "export_sha256": "cbf2533c17b6331da8bc4cc242fd54f6cd082cf7f1c0a8319aa2912c5eae9b6b",
-    "release_modification": "DiT statistics use unchanged BF16 language/action checkpoint weights, with runtime weight verification and provenance; retain vision/embedding4. Replaces legacy2.1bit VLM background for new runs."
+    "export_sha256": "5efac0a2c63ac3f6990b03a6403d7605d865ff26fd55e0dd2e236bfd54585747"
   },
   {
     "file": "libero_pro_eval/quantization_analysis/workshop_fixedalloc_refit_20260919/source/dit_fitter.py",
     "original_sha256": "7ff637e165cb28614dcf99889553bb8285629aa9712fa23e4efedd5c533d8b36",
-    "export_sha256": "c2557071f34efacc285e083d9098563168040769cd3c064da54c2e855ca243fc",
-    "release_modification": "Explicit strict_metrics keyword replaces adapter source rewriting; fitting arithmetic unchanged."
+    "export_sha256": "6871e4491312af9e14c82a3a39a7178cc5bcc7e44212ea1076eacdef1973a27e"
   },
   {
     "file": "libero_pro_eval/fs2_fitfarm_2026_07_23.py",
     "original_sha256": "60870cb6c891d324551d1f9e3560b28fc185f4b79fb1c996dbcd51945c482186",
-    "export_sha256": "211840d3bee797b83e297cb4895acb5ed25c11220fb09a77646289c005e4cfe3"
+    "export_sha256": "a5066351ee5fda58850b228ad29f86585fa727c1777d0cd2bbab0e2ffc41fe41"
   },
   {
     "file": "libero_pro_eval/quantization_analysis/workshop_fixedalloc_refit_20260919/source/vlm_fitter.py",
     "original_sha256": "960a1ee8429a38e354d3b8c87c7946705419a37305d5f54f7edb8033b9aa7c33",
-    "export_sha256": "9a5a7c42001e898de53de78329d774a45ac53df640bff6e1c433bfda217e40fe"
+    "export_sha256": "3d488248add14debb4fb960fe5ee9f2e7bbd2eaede9def14c445a97fa9cba4a7"
   },
   {
-    "file": "libero_pro_eval/measure_gr00t_qk_diag_action_proxy_2026_06_27.py",
+    "file": "libero_pro_eval/attention_statistics.py",
     "original_sha256": "fd66cafcbf8e71314f5f3619fb48724550e411d71723108038081e59227b2d49",
-    "export_sha256": "0317c19d5a41e059fe54104d5571ee1cf5d247a4b199e2d928c1f092c73b6c58"
+    "export_sha256": "ab6eca98f0ff51527f2d159de790eba54deee9cacb6f8cb1e423cfd1248e839e"
   },
   {
-    "file": "libero_pro_eval/measure_gr00t_swiglu_codebook_proxy_2026_07_11.py",
+    "file": "libero_pro_eval/mlp_statistics.py",
     "original_sha256": "3d39acfeb45474432a0dfc0c0b592ce7d926605318cb028bfa5b5b6b3462a056",
-    "export_sha256": "0e0d64286d039d66b53669c3a24948ebec09de9377c2b977cb7b335ad553aa66"
+    "export_sha256": "ee54b1601d77474db1f49a6178f26d9ee8693ec2834f38dab95c5d6fa8db5798"
   },
   {
-    "file": "libero_pro_eval/measure_gr00t_top5_qkdiag_trainval_proxy_2026_07_02.py",
+    "file": "libero_pro_eval/libero_policy.py",
     "original_sha256": "245a795cbd7a6a427a35bd93260dd2f5a19052c718a80daf601de8982354e669",
-    "export_sha256": "79b873fb3726f1beccc60685494212e43bc4ce16f9efcc963e6c52003870402b"
+    "export_sha256": "fa5d1cfc8d13701dacfc38e4efd9b1608d1d082e28f4063310e71ccc7a5c54d3"
   },
   {
     "file": "libero_pro_eval/build_mixed_bit_proxy_settings_v1.py",
     "original_sha256": "c6a9de1666fd7bc077c9f1e82a5a0be9121ab5ce1ef94482709dc70224e26ebc",
     "export_sha256": "c6a9de1666fd7bc077c9f1e82a5a0be9121ab5ce1ef94482709dc70224e26ebc"
-  },
-  {
-    "file": "libero_pro_eval/measure_gr00t_qkfull_swiglu_combo_proxy_2026_07_11.py",
-    "original_sha256": "65a50c582342058247b403afb8f44899fe95714ff09e9ab807f0ebe1dc65cc40",
-    "export_sha256": "c7218985d81d340a45cbe9d7261fe30ffcda162a34fdc7606e0e0be563052842"
   },
   {
     "file": "libero_pro_eval/Isaac-GR00T-N1.7/gr00t/eval/cosmos_quant_shim.py",
@@ -312,14 +272,12 @@
   {
     "file": "gr00t_final_seed17_20260922/rollout_runtime.py",
     "original_sha256": null,
-    "export_sha256": "0b4bb8758534541f27b56c593c03e1f32d123ee59cd3837aeced876c276de9f5",
-    "release_modification": "Materialized original runtime transformations; numerical function AST equivalence checked against submitted composition."
+    "export_sha256": "0b4bb8758534541f27b56c593c03e1f32d123ee59cd3837aeced876c276de9f5"
   },
   {
     "file": "gr00t_final_seed17_20260922/simulator_runtime.py",
     "original_sha256": null,
-    "export_sha256": "113dd6340160c7222acefeee6714099b3cf670dd9e01cd8a64cdadd5538ce4cf",
-    "release_modification": "Materialized original runtime transformations; numerical function AST equivalence checked against submitted composition."
+    "export_sha256": "113dd6340160c7222acefeee6714099b3cf670dd9e01cd8a64cdadd5538ce4cf"
   },
   {
     "file": "libero_pro_eval/Isaac-GR00T-N1.7/external_dependencies/LIBERO/libero/libero/benchmark/__init__.py",
@@ -410,5 +368,9 @@
     "file": "libero_pro_eval/Isaac-GR00T-N1.7/external_dependencies/LIBERO/libero/libero/envs/objects/self_designed_object.py",
     "original_sha256": "09474c99af4f69b3fe17c4f70fb511626bbb210834aa75edee9fec91eb4507c6",
     "export_sha256": "09474c99af4f69b3fe17c4f70fb511626bbb210834aa75edee9fec91eb4507c6"
+  },
+  {
+    "file": "libero_pro_eval/allocation_actions.py",
+    "export_sha256": "3c7a88067ff6d0df2bff48422a8aa9fc1a704ec2f0b2c36752e30a1c32047d17"
   }
 ]

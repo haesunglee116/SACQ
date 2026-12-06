@@ -1,17 +1,5 @@
 #!/usr/bin/env python3
-"""Fractional-rate uniform codebook for the whole DiT core (structure-aware).
-
-Codebooks give bit rates HQQ cannot: with vector_dim=4 the index costs
-log2(k)/4 bits per weight, i.e. 0.25-bit granularity
-    k=256 -> 2.00 | 512 -> 2.25 | 1024 -> 2.50 | 2048 -> 2.75 | 4096 -> 3.00
-Every DiT ladder point so far reached its average bit by *mixing* 2-bit
-codebooks with 3-bit HQQ protection; a uniform fractional rate has never been
-tried. This fits all 226 core modules at a single k with the role-appropriate
-structure-aware objective (qk / vo / ffn / adaln metrics), no HQQ anywhere.
-
-Usage: --suite libero_spatial --k 1024 --shard-index 0 --num-shards 4
-Saves: fits_k{K}_<suite>/<name>__ck.pt
-"""
+"""Fit structure-aware codebooks to DiT projections at a selected codebook size."""
 from __future__ import annotations
 
 import argparse
@@ -27,7 +15,7 @@ PROJ = Path("@WORKSPACE@/libero_pro_eval")
 sys.path.insert(0, str(PROJ))
 sys.path.insert(0, str(PROJ / "Isaac-GR00T-N1.7"))
 
-from measure_gr00t_qk_diag_codebook_2026_06_27 import quantize_vector_codebook  # noqa: E402
+from projection_codebooks import quantize_vector_codebook  # noqa: E402
 import fs2_fitfarm_2026_07_23 as farm  # noqa: E402
 
 QA = PROJ / "quantization_analysis"

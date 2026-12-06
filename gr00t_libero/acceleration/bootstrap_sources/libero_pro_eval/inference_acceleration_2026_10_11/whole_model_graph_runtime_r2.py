@@ -1,10 +1,4 @@
-"""Experimental eager-body whole-model capture; not enabled without trial gates.
-
-Keep the Action-only graph for Action-only measurements. Replace the Backbone
-graph and its retained outputs, so a second copy of those outputs is not kept
-merely to time the whole model. Every whole-model call validates the original
-metadata, copies current pixels/AI, and recomputes Backbone plus Action.
-"""
+"""Capture and validate the prepared policy forward in a CUDA graph."""
 import gc
 import hashlib
 from pathlib import Path
@@ -20,18 +14,14 @@ def ref(path):
 def install(policy, bi, ai, references, c, arm, rng_snapshot, expected_all_rng,
             postcache_native_validator=None):
     import benchmark_inference as official
-    import omni_remaining_cost_profile_r2 as measurement
+    import fixed_input_runtime as measurement
     from omni_a8_scope_ffdown_runtime_r1 import exact
-    from benchmark_a8_joint_pair_confirm_r1 import durable_numpy_save
+    from array_io import durable_numpy_save
 
     assert len(references) == c['warmup']+c['num_iterations'] == 25
     fp8 = arm.startswith('sacq') and c['precision_by_arm'][arm] == 'FP8'
-    # The existing adapter validates the pre-cache schedule: cached modulation
-    # no longer executes, and hoisted CrossKV executes once per query. A new
-    # source/trace-supported post-cache validator is required; silently using
-    # the old pre-cache counters would audit a different execution schedule.
     if fp8 and postcache_native_validator is None:
-        raise RuntimeError('Whole graph prototype requires the post-cache actual-native validator before GPU use')
+        raise RuntimeError('FP8 graph capture requires a validator for the cached execution schedule')
     bb = policy.model.backbone
     ah = policy.model.action_head
     bb_owner = bb._omni_backbone_graph_owner
@@ -148,7 +138,7 @@ def install(policy, bi, ai, references, c, arm, rng_snapshot, expected_all_rng,
     state['fixed_cache_sha256'] = original_cache_hashes
     # The caller still holds its GPU reference trajectory here. The final
     # resident gate belongs after those references are released and GC, at
-    # the same point as the control arm; setup size is diagnostic only.
+    # the same point as the control arm.
     result = dict(status='WHOLE_GRAPH_OWN25_RAW_ACTION_ALL4RNG_PASS_PENDING_FINAL_RESIDENT_AND_DISPATCH',
         source=ref(__file__), actual_actions=ref(path), action_checks=25,
         parent_projection_revalidation=parent_revalidation,

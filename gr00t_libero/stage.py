@@ -95,8 +95,7 @@ def main():
             return previous_preflight(vlm, dit, min_bit)
         a.preflight_exact_artifacts = scalar_preflight
         a.find_packed=registry.find_packed
-        a.infra.find_packed=registry.find_packed
-        a.infra.local_ckpt=lambda suite:str(models[suite])
+        a.local_ckpt=lambda suite:str(models[suite])
         a.REQUEST_DIR=Path(cfg['allocation_requests']);a.QA=Path(cfg['allocation_work'])
         # Spawned allocation workers re-enter this same adapter and path binding.
         os.environ['SACQ_RELEASE_STAGE_CONFIG']=str(cfgpath)

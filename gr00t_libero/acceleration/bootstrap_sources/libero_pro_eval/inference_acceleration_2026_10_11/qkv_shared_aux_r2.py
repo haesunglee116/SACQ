@@ -46,7 +46,7 @@ def _install_group(members, stream):
     return group
 
 
-def install(policy, verbose=True):
+def install(policy, verbose=False):
     device = next(policy.model.parameters()).device
     stream = torch.cuda.Stream(device=device)
     groups, counts = [], {}

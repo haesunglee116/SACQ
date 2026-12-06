@@ -1,14 +1,9 @@
-"""Proposed first scope expansion: 32 existing FF-up + 32 native FP8 FF-down.
-
-No GPU work is authorized by this module alone. Caller must supply an explicitly
-approved immutable scope contract. Native FP8 path is a measured starting point,
-not a claim about the fastest achievable expanded-scope implementation.
-"""
+"""Install FP8 feed-forward down projections."""
 import hashlib,json,types
 from pathlib import Path
 import torch
 from a8_rtn_r2 import Quantizer
-from fused_ffup_cutlass_probe_r1b import bitsha
+from fixed_input_runtime import bitsha
 
 
 def exact(a,b):

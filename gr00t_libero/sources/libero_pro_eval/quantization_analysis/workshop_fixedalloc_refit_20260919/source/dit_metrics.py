@@ -12,10 +12,10 @@ sys.path.insert(0, str(PROJ)); sys.path.insert(0, str(PROJ / "Isaac-GR00T-N1.7")
 from gr00t.data.embodiment_tags import EmbodimentTag
 from gr00t.eval.cosmos_quant_shim import quantize_gr00t_vlm27_dit4
 from gr00t.policy.gr00t_policy import Gr00tPolicy
-from measure_dit_single_layer_downgrade_sensitivity import patched_env, replace_embedding
-from measure_dit_scalar_vs_vector_2026_07_17 import load_batches
-from measure_embedding_vision_quant_memory_v1 import quantize_visual_linears
-from measure_hotspot_protection_proxy import move_to_device, run_outputs
+from quantized_modules import patched_env, replace_embedding
+from action_batches import load_batches
+from vision_quantization import quantize_visual_linears
+from policy_inputs import move_to_device, run_outputs
 
 # Statistics are collected before language/action quantization. Do not import
 # the historical proxy environment: it installs a legacy 2.1-bit VLM overlay.

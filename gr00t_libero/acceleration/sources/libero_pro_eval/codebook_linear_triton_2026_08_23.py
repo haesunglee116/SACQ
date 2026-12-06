@@ -914,7 +914,7 @@ def _unpack_compact(payload: dict[str, Any]) -> torch.Tensor:
 
 
 class PackedCodebookTritonLinear(torch.nn.Module):
-    """Direct packed-codebook linear; BF16 CUDA inference prototype."""
+    """Direct packed-codebook linear; BF16 CUDA inference."""
 
     def __init__(self, payload: dict[str, Any], bias: torch.Tensor | None, device: str):
         super().__init__()
@@ -956,7 +956,7 @@ class PackedCodebookTritonLinear(torch.nn.Module):
             "shift", shift_source.to(dtype=torch.bfloat16, device=device_obj)
         )
         if self.shift.numel() != 1:
-            raise ValueError(f"prototype requires scalar shift, got {tuple(self.shift.shape)}")
+            raise ValueError(f"Packed linear requires a scalar shift, got {tuple(self.shift.shape)}")
         if bias is None:
             self.bias = None
         else:
@@ -1081,7 +1081,7 @@ class PackedVectorCodebookTritonLinear(PackedCodebookTritonLinear):
         m = x2.shape[0]
         y = torch.empty((m, self.out_features), dtype=x.dtype, device=x.device)
         # BLOCK_V=16 matches the artifact's 64/4 vectors per scale group.
-        # Keep this invariant in the prototype so each vector tile shares a
+        # Each vector tile shares a
         # single group scale without crossing a group boundary.
         if self.group_size // self.vector_dim != 16:
             raise ValueError("vector kernel currently requires 16 vectors per scale group")
@@ -1186,10 +1186,10 @@ class PackedLUTCodebookTritonLinear(PackedCodebookTritonLinear):
             raise ValueError(f"expected input width {self.in_features}, got {x.shape[-1]}")
         codebook_size = int(self.codebook.shape[0])
         if codebook_size not in (16, 32, 64):
-            raise ValueError(f"LUT prototype supports K=16/32/64, got {codebook_size}")
+            raise ValueError(f"LUT supports K=16/32/64, got {codebook_size}")
         vectors_per_group = self.group_size // self.vector_dim
         if vectors_per_group != 16:
-            raise ValueError("LUT prototype currently requires 16 vectors per scale group")
+            raise ValueError("LUT requires 16 vectors per scale group")
 
         x2 = x.reshape(-1, self.in_features).contiguous()
         m = int(x2.shape[0])

@@ -1,4 +1,4 @@
-"""Run the final fixed-input W1.5A8 model, retaining original numerical gates."""
+"""Run fixed-input W1.5A8 inference and validate the output."""
 import argparse
 import hashlib
 import json
@@ -97,7 +97,16 @@ def prepare_run(bundle, workspace, runtime, output, *, expected_manifest=None):
         if name in active or name not in cfg['templates']:
             raise ValueError('Invalid template dependency: ' + name)
         active.add(name)
-        value = render(json.loads(contained(bundle / 'templates', name).read_text()))
+        template = json.loads(contained(bundle / 'templates', name).read_text())
+        if name in ('bootstrap.json', 'experiment.json') and 'sources' in template:
+            # Workspace sources come from the verified release overlay.
+            external = [ref for ref in template['sources']
+                        if not ref['path'].startswith(('@WORKSPACE@/', 'omitted_provenance:'))]
+            template['sources'] = external + [
+                {'path': '@WORKSPACE@/' + row['file'], 'sha256': row['sha256']}
+                for row in staged['sources']
+            ]
+        value = render(template)
         contained(config, name).write_text(json.dumps(value, indent=2) + '\n')
         active.remove(name); done.add(name)
     for name in cfg['templates']:

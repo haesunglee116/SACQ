@@ -10,7 +10,7 @@ from safetensors import safe_open
 
 PROJ = Path("@WORKSPACE@/libero_pro_eval")
 sys.path.insert(0, str(PROJ)); sys.path.insert(0, str(PROJ / "Isaac-GR00T-N1.7"))
-from measure_gr00t_qk_diag_codebook_2026_06_27 import quantize_vector_codebook
+from projection_codebooks import quantize_vector_codebook
 
 QA = PROJ / "quantization_analysis"
 CKPT = PROJ / "models-gr00t-n17-libero/libero_spatial"

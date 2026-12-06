@@ -4,7 +4,7 @@ from io_utils import sha
 def install(model, plan, suite):
     import torch
     from hqq.core.quantize import HQQLinear, HQQBackend, BaseQuantizeConfig
-    from measure_dit_single_layer_downgrade_sensitivity import patched_env, replace_module
+    from quantized_modules import patched_env, replace_module
     from gr00t.eval.cosmos_quant_shim import quantize_gr00t_vlm27_dit4
     m=plan['baseline_model']; bits=m['bits']
     assert bits in (2,3) and len(m['targets'])==338
@@ -44,4 +44,4 @@ def install(model, plan, suite):
         replace_module(model,row['layer'],new)
     model.eval().requires_grad_(False)
     return dict(method='HQQ'+str(bits),count=338,layers=audits,vision_gptq4=104,
-        vlsa_hqq4=24,embedding='affine4',diagnostic_only=True,held_out=False)
+        vlsa_hqq4=24,embedding='affine4')

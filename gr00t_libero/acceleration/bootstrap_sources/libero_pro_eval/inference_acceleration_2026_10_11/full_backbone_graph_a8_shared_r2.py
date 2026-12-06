@@ -1,7 +1,7 @@
 """Full backbone graph for the approved fixed prompt/layout; pixels remain inputs.
 
 Only layout-dependent metadata is cached. Different tokens, masks or geometry
-are explicitly rejected. This diagnostic adapter is not a general rollout API.
+are explicitly rejected. Graph replay requires the captured input shapes.
 """
 import torch
 from transformers.feature_extraction_utils import BatchFeature

@@ -1,8 +1,4 @@
-"""Priority1 trial. Replace only the16 existing shared-AQ self-QKV groups.
-
-Every original per-matrix payload/FP8 scale/bias is retained. The original
-shared native evaluator is the actual-trajectory oracle before timing.
-"""
+"""Fuse shared-input self-attention query, key, and value projections."""
 import hashlib
 import importlib.util
 import json
@@ -10,7 +6,7 @@ from pathlib import Path
 
 import torch
 
-from fused_ffup_cutlass_probe_r1b import bitsha
+from fixed_input_runtime import bitsha
 from omni_a8_scope_ffdown_runtime_r1 import exact
 
 

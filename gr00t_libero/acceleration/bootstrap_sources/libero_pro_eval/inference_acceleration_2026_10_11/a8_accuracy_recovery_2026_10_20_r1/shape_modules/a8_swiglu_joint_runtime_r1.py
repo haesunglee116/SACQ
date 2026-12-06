@@ -5,7 +5,7 @@ import triton
 from a8_rtn_r2 import Quantizer
 from a8_swiglu_joint_kernel_r1 import _decode_codebook_and_swiglu_absmax
 from omni_a8_scope_ffdown_runtime_r1 import exact
-from fused_ffup_cutlass_probe_r1b import bitsha
+from fixed_input_runtime import bitsha
 
 def install(policy, c):
     import a8_joint_pair_r1 as fp8

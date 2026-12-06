@@ -3,7 +3,7 @@ from io_utils import sha
 
 def install(model, plan, suite):
     import torch
-    from measure_dit_single_layer_downgrade_sensitivity import patched_env, replace_module
+    from quantized_modules import patched_env, replace_module
     from gr00t.eval.cosmos_quant_shim import quantize_gr00t_vlm27_dit4
     assert plan['condition'] == 'gptq2_baseline'
     m = plan['baseline_model']
@@ -39,5 +39,4 @@ def install(model, plan, suite):
         replace_module(model, r['layer'], layer)
     model.eval().requires_grad_(False)
     return dict(method='pure_LA_GPTQ2', count=338, vision_gptq4=104,
-                vlsa_hqq4=24, embedding='affine4', packed_memory_claim=False,
-                diagnostic_only=True, held_out=False)
+                vlsa_hqq4=24, embedding='affine4', packed_memory_claim=False)

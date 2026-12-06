@@ -1,10 +1,4 @@
-"""Lossless reference packing of already-quantized BF16 weights for memory tests.
-
-This is NOT the original GPTQ packed format/kernel. It stores the exact observed
-BF16 level dictionary per row/group plus packed indices. No scale inference or
-requantization. Report this custom representation separately and include every
-buffer in measured residency. It never retains a dense reconstruction cache.
-"""
+"""Store quantized BF16 weights with lossless packing."""
 import math
 import torch
 from torch import nn

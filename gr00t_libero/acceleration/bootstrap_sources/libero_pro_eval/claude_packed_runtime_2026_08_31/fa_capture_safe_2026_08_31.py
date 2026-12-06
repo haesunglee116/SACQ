@@ -1,31 +1,11 @@
 #!/usr/bin/env python3
-"""Let Flash Attention 2 run inside a CUDA graph, without changing its result.
-
-`transformers.modeling_flash_attention_utils._is_packed_sequence` ends with
-
-    return batch_size == 1 and (increasing_position_sequences - position_ids).abs().sum().bool()
-
-which is a 0-dim CUDA tensor. `_flash_attention_forward` then uses it in
-
-    elif is_fa_with_varlen_kwargs or is_fa_with_position_ids:
-
-and evaluating a CUDA tensor in a boolean context copies it to the host. That is
-illegal during capture, and it is the reason a single Qwen3VL decoder layer
-refuses to capture -- confirmed by a stack trace, not inferred.
-
-The predicate asks whether `position_ids` is a flattened pack of several
-sequences. For a fixed prompt layout it is a constant, so this wrapper computes
-it eagerly, caches the resulting Python bool per (shape, batch), and serves the
-cached value while capturing. Same answer, no host round trip. The cache key
-includes the tensor's own values via a cheap checksum, so a genuinely different
-layout re-evaluates instead of silently reusing the previous verdict.
-"""
+"""Cache sequence metadata for Flash Attention 2 CUDA graph replay."""
 from __future__ import annotations
 
 import torch
 
 
-def install(verbose: bool = True) -> dict:
+def install(verbose: bool = False) -> dict:
     import transformers.modeling_flash_attention_utils as fa
 
     original = fa._is_packed_sequence
@@ -65,7 +45,7 @@ def install(verbose: bool = True) -> dict:
     return state
 
 
-def install_varlen_cache(verbose: bool = True) -> dict:
+def install_varlen_cache(verbose: bool = False) -> dict:
     """Let the *vision* tower's Flash Attention path capture, unchanged.
 
     `Qwen3VLVisionAttention.forward` computes
@@ -134,7 +114,7 @@ def install_varlen_cache(verbose: bool = True) -> dict:
     return state
 
 
-def install_posid_varlen_cache(verbose: bool = True) -> dict:
+def install_posid_varlen_cache(verbose: bool = False) -> dict:
     """The text stack's own varlen blocker, one level below the vision tower's.
 
     Qwen3-VL feeds Flash Attention 3-D mrope position ids, which its packed-

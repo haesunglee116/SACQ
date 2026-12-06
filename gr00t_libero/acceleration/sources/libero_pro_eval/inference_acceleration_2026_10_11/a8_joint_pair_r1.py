@@ -1,9 +1,4 @@
-"""FP8 inference candidate: compressed payload -> FP8 without dense BF16 staging.
-
-Retains existing RTN semantics: exact decoded BF16 rounding, tensor absmax/448,
-FP32 scale/accumulation, BF16 outputs. Fixed weight scales computed once, while
-activations are dynamically scaled every call. No retained expanded weights.
-"""
+"""Prepare FP8 weights directly from the compressed representation."""
 import types
 import gc
 import json

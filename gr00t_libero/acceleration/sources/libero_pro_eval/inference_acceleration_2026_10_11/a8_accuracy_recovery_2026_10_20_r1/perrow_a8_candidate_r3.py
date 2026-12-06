@@ -1,14 +1,7 @@
-"""Prepared accuracy-first FP8 or INT8 per-row candidate; neither auto-enabled.
-
-Inspired by official TorchAO PerRow / ModelOpt per-channel-per-token recipes.
-Retains SACQ compressed payloads; no persistent decoded/FP8 weight cache. The
-zero-scale rule, RTN cast and E4M3fn range inherit a8_rtn_r2.Quantizer; only the
-reduction axis changes. Requires an explicit future method contract and source-
-verified ungrouped parent forwards; installing this alone cannot prove coverage.
-"""
+"""Prepare per-row FP8 or INT8 projections."""
 import types
 import torch
-from fused_ffup_cutlass_probe_r1b import bitsha as _tensor_bitsha
+from fixed_input_runtime import bitsha as _tensor_bitsha
 
 def bitsha(x):
     return None if x is None else _tensor_bitsha(x)

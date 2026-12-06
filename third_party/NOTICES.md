@@ -56,10 +56,6 @@ kernels and source-identity fixtures. `SOURCE_MANIFEST.json` records the origina
 and exported hashes. Export modifications replace machine-specific paths with
 placeholders; the separate installer/staging utilities are new code.
 
-- `fused_ffup_cutlass_r1/upstream_mma_multistage.h` and its modified
-  `sacq_mma_multistage.h` retain NVIDIA's full BSD copyright/license notice.
-  The surrounding wrapper/kernel is research adaptation. CUTLASS itself remains
-  an external build dependency. [Upstream license](https://github.com/NVIDIA/cutlass/blob/main/LICENSE.txt).
 - Vision SDPA/Qwen3-VL/RoPE source fixtures derive from Hugging Face Transformers;
   attention processor fixtures derive from Hugging Face diffusers. Their original
   projects use Apache-2.0. Fixtures preserve method bodies for exact source guards,
