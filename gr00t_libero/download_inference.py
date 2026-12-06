@@ -4,7 +4,9 @@ Requires huggingface_hub; Cosmos access uses your own Hugging Face authorization
 """
 import argparse
 import copy
+import fcntl
 import json
+import os
 from pathlib import Path
 import shutil
 import tarfile
@@ -43,6 +45,15 @@ def materialize(manifest, output, *, local_model=None, local_processor=None, con
     if condition == 'bf16':
         cfg['condition'] = 'bf16'; cfg.pop('workshop_model', None)
     output.mkdir(parents=True, exist_ok=True)
+    directory = os.open(output, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(directory, fcntl.LOCK_EX)
+        return _materialize_locked(manifest, output, cfg, condition, local_model, local_processor)
+    finally:
+        os.close(directory)
+
+
+def _materialize_locked(manifest, output, cfg, condition, local_model, local_processor):
     owner = output / 'DOWNLOAD_SPEC.json'
     identity = dict(manifest=manifest, condition=condition)
     if owner.exists():
