@@ -232,6 +232,18 @@ def refine(args, allocation, fitted, scalar, vision, records, model, trainer, de
                 gptq=background, expected_sacq_count=calibration['sacq_count'], expected_gptq_count=len(background))
 
 
+def download_processor(recipe):
+    from huggingface_hub import snapshot_download
+
+    files = [row for row in recipe['upstream'] if row['kind'] == 'processor']
+    (repo, revision), = {(r['repo_id'], r['revision']) for r in files}
+    root = Path(snapshot_download(repo_id=repo, revision=revision, allow_patterns=[r['filename'] for r in files]))
+    for row in files:
+        if pipeline.sha(root / row['filename']) != recipe['inference']['files'][row['target']]:
+            raise ValueError('Processor checksum mismatch: ' + row['filename'])
+    return root
+
+
 def run(args):
     search = args.allocation == 'search'
     if search != bool(args.models_root) or search != bool(args.search_train_indices):
@@ -247,9 +259,19 @@ def run(args):
     verify_workspace(args.workspace)
     if sys.flags.optimize or any(k in os.environ for k in ('RANK', 'WORLD_SIZE', 'LOCAL_RANK')):
         raise ValueError('Launch the driver once using unoptimized Python, outside torchrun')
-    for root in [args.workspace, args.data_root, args.processor, *models.values()]:
+    if args.output.exists() or args.output.is_symlink():
+        raise FileExistsError(f'Choose a fresh output directory: {args.output}')
+    directories = [args.workspace, args.data_root, *models.values()]
+    if args.processor is not None:
+        directories.append(args.processor)
+    for root in directories:
         if not root.is_dir() or args.output.is_relative_to(root):
             raise ValueError(f'Provide an existing input directory separate from the output: {root}')
+    spatial_recipe = read(PRESET.parent/'inference_spatial_w1p5a16.json')
+    if args.processor is None:
+        args.processor = download_processor(spatial_recipe)
+        if args.output.is_relative_to(args.processor):
+            raise ValueError('Choose an output directory outside the Cosmos snapshot')
     manifest = read(args.calibration_manifest)
     records = {s: load_records(args.data_root, manifest, s) for s in SUITES}
     request = args.request or Path(records[args.suite][0]['path'])
@@ -262,7 +284,7 @@ def run(args):
                                     args.output/'fitting-plan', suite=None if search else args.suite)
     if search:
         search_dir = select_requests(records, search_indices, args.output/'search-requests')
-    recipe = read(PRESET.parent/'inference_spatial_w1p5a16.json')['inference']
+    recipe = spatial_recipe['inference']
     vision = [r['layer'] for r in recipe['workshop_model']['gptq'] if r['layer'].startswith('backbone.model.model.visual.')]
     if len(set(vision)) != 104:
         raise ValueError('Expected 104 fixed vision targets')
@@ -298,8 +320,9 @@ def run(args):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    for name in ('workspace', 'processor', 'data-root', 'output'):
+    for name in ('workspace', 'data-root', 'output'):
         p.add_argument('--'+name, required=True, type=lambda v: Path(v).resolve())
+    p.add_argument('--processor', type=lambda v: Path(v).resolve(), help='Local Cosmos processor (default: pinned Hugging Face snapshot)')
     p.add_argument('--suite', choices=SUITES, required=True)
     models = p.add_mutually_exclusive_group(required=True)
     models.add_argument('--model', type=lambda v: Path(v).resolve(), help='LIBERO BF16 checkpoint for allocation reuse')

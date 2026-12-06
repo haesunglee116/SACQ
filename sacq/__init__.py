@@ -1,1 +1,1 @@
-"""SACQ numerical implementation; see README for reproduction boundaries."""
+"""Numerical tools for structure-aware codebook quantization."""

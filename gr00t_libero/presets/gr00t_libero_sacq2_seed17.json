@@ -25,7 +25,7 @@
     "dit_noise_seed": "7000 + sorted request position",
     "request_limit": 64,
     "token_hook_cap": "disabled; every selected request contributes",
-    "dit_statistics_background": "legacy fs2 VLM_ENV + embedding HQQ4 + vision HQQ4",
+    "dit_statistics_background": "BF16 language and action weights, 4-bit embedding and vision weights",
     "vlm_max_tokens": 9223372036854775807,
     "metrics_calib_calls": 48,
     "vlm_checkpoint_suite": "libero_spatial"

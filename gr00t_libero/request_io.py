@@ -2,41 +2,12 @@
 import argparse
 import io
 from pathlib import Path
+import sys
 
 
-def read_request(raw):
-    import msgpack
-    import numpy as np
-
-    def unpack(obj):
-        if '__ndarray_class__' in obj:
-            return np.load(io.BytesIO(obj['as_npy']), allow_pickle=False)
-        return obj
-
-    request = msgpack.unpackb(raw, object_hook=unpack)
-    if not isinstance(request, dict) or not isinstance(request.get('request_id'), str):
-        raise ValueError('Expected a GR00T request with a string request_id')
-    obs = request.get('observation')
-    key = 'annotation.human.action.task_description'
-    if not isinstance(obs, dict) or not isinstance(obs.get(key), list):
-        raise ValueError(f'Expected observation[{key!r}] to contain the batch of instructions')
-    batch = len(obs[key])
-    if not batch or not all(isinstance(s, str) and s.strip() for s in obs[key]):
-        raise ValueError('Provide a nonempty instruction for each observation')
-    for name in ('image', 'wrist_image'):
-        image = obs.get('video.' + name)
-        if not isinstance(image, np.ndarray) or image.dtype != np.uint8 or image.shape != (batch, 1, 256, 256, 3):
-            raise ValueError(f'video.{name} requires a uint8 array shaped (B, 1, 256, 256, 3)')
-    for name in ('x', 'y', 'z', 'roll', 'pitch', 'yaw', 'gripper'):
-        state = obs.get('state.' + name)
-        width = 2 if name == 'gripper' else 1
-        if (not isinstance(state, np.ndarray) or state.dtype != np.float32
-                or state.shape != (batch, 1, width) or not np.isfinite(state).all()):
-            raise ValueError(f'state.{name} requires finite float32 values shaped (B, 1, {width})')
-    if request.get('options') is not None and not isinstance(request['options'], dict):
-        raise ValueError('options must be null or a mapping')
-    request.setdefault('options', None)
-    return request
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from sacq.gr00t import read_request
 
 
 def main():

@@ -209,3 +209,96 @@ class WorkflowTests(unittest.TestCase):
                 exec(compile(ast.Module([sync], []), str(trainer), 'exec'), ns)
                 ns['sync_gradients'](len(chunk))
                 self.assertEqual(weight.grad.item(), sum(chunk)/len(chunk))
+
+    def test_calibration_download_verifies_before_installing(self):
+        import hashlib
+        import io
+        import tarfile
+        from gr00t_libero.download_calibration import fetch
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            name = 'suite/requests/input.msgpack'
+            source = root/'release.tar.gz'
+            with tarfile.open(source, 'w:gz') as archive:
+                member = tarfile.TarInfo(name)
+                member.size = 3
+                archive.addfile(member, io.BytesIO(b'abc'))
+            suite = dict(suite='suite', url=source.as_uri(), sha256=q.pipeline.sha(source))
+            record = dict(file=name, size=3, sha256=hashlib.sha256(b'abc').hexdigest())
+            manifest = dict(suites={'suite': dict(records=[record])})
+            out = root/'data'
+            with self.assertRaisesRegex(ValueError, 'archive checksum'):
+                fetch(out, [dict(suite, sha256='wrong')], manifest)
+            self.assertFalse((out/'suite').exists())
+            fetch(out, [suite], manifest)
+            with patch('subprocess.run', side_effect=AssertionError('duplicate download')):
+                fetch(out, [suite], manifest)
+            (out/name).write_bytes(b'bad')
+            with self.assertRaisesRegex(ValueError, 'SHA-256'):
+                fetch(out, [suite], manifest)
+            self.assertEqual((out/name).read_bytes(), b'bad')
+
+    def test_processor_download_uses_only_pinned_files(self):
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root/'processor.json').write_text('{}')
+            hub = SimpleNamespace(snapshot_download=Mock(return_value=str(root)))
+            recipe = dict(upstream=[dict(kind='processor', repo_id='cosmos', revision='pinned', filename='processor.json',
+                                         target='processor/processor.json')],
+                          inference=dict(files={'processor/processor.json': q.pipeline.sha(root/'processor.json')}))
+            with patch.dict(sys.modules, huggingface_hub=hub):
+                self.assertEqual(q.download_processor(recipe), root)
+                hub.snapshot_download.assert_called_once_with(repo_id='cosmos', revision='pinned', allow_patterns=['processor.json'])
+                (root/'processor.json').write_text('changed')
+                with self.assertRaisesRegex(ValueError, 'checksum'):
+                    q.download_processor(recipe)
+
+    @unittest.skipUnless(importlib.util.find_spec('torch'), 'requires PyTorch')
+    def test_load_once_predict_twice_and_restore_loader(self):
+        from contextlib import nullcontext
+        from types import SimpleNamespace
+        import numpy as np
+        import torch
+        from sacq import gr00t
+
+        class Processor:
+            @classmethod
+            def from_pretrained(cls, name, **kwargs):
+                return name
+
+        class Model:
+            def __init__(self):
+                self.model = torch.nn.Linear(2, 2, dtype=torch.bfloat16)
+                self.model.action_head = SimpleNamespace(num_inference_timesteps=4)
+
+        with tempfile.TemporaryDirectory() as temp:
+            workspace = Path(temp)
+            model = Mock(side_effect=lambda *a, **kw: Model())
+            install = Mock(return_value={})
+            actions = Mock(side_effect=[({'action.x': [1.]}, {}), ({'action.x': [2.]}, {})])
+            wrapper = Mock(return_value=SimpleNamespace(get_action=actions))
+            transformers = SimpleNamespace(AutoProcessor=Processor, Qwen3VLProcessor=type('Q', (Processor,), {}),
+                                           Qwen3VLForConditionalGeneration=type('V', (Processor,), {}))
+            hub = SimpleNamespace(constants=SimpleNamespace(HF_HUB_OFFLINE=False))
+            modules = {'transformers': transformers, 'huggingface_hub': hub,
+                       'gr00t.eval': SimpleNamespace(cosmos_quant_shim=SimpleNamespace()),
+                       'gr00t.policy.gr00t_policy': SimpleNamespace(Gr00tPolicy=model, Gr00tSimPolicyWrapper=wrapper),
+                       'gr00t.data.embodiment_tags': SimpleNamespace(EmbodimentTag=SimpleNamespace(LIBERO_PANDA='panda')),
+                       'model_install': SimpleNamespace(install=install)}
+            cfg = dict(model='model', processor='processor', condition='sacq', denoising_steps=4, suite='libero_spatial', seed=7000)
+            original = Processor.__dict__['from_pretrained']
+            with patch.dict(sys.modules, modules), patch.object(gr00t, 'preflight', return_value=(cfg, {})) as check, \
+                    patch.object(torch.cuda, 'is_available', return_value=True), patch.object(torch.cuda, 'device', return_value=nullcontext()), \
+                    patch.object(gr00t, '_seeded', return_value=nullcontext()):
+                policy = gr00t.load_policy(workspace/'bundle', workspace=workspace)
+                for value in (1., 2.):
+                    output = policy.get_action({'observation': value})
+                    np.testing.assert_array_equal(output['action.x'], [value])
+                check.assert_called_once()
+                install.assert_called_once()
+                model.assert_called_once()
+                self.assertEqual(actions.call_count, 2)
+                self.assertIs(Processor.__dict__['from_pretrained'], original)
+                self.assertFalse(hub.constants.HF_HUB_OFFLINE)

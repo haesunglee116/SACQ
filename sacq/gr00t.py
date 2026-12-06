@@ -1,0 +1,216 @@
+"""Load a GR00T N1.7 LIBERO inference bundle for repeated action prediction."""
+from contextlib import contextmanager, ExitStack
+import copy
+import hashlib
+import io
+import json
+import logging
+import os
+from pathlib import Path
+import random
+import sys
+from unittest.mock import patch
+
+
+def read_request(raw):
+    """Decode a saved LIBERO observation batch from MessagePack bytes."""
+    import msgpack
+    import numpy as np
+
+    def unpack(obj):
+        if '__ndarray_class__' in obj:
+            return np.load(io.BytesIO(obj['as_npy']), allow_pickle=False)
+        return obj
+
+    request = msgpack.unpackb(raw, object_hook=unpack)
+    if not isinstance(request, dict) or not isinstance(request.get('request_id'), str):
+        raise ValueError('Expected a GR00T request with a string request_id')
+    obs = request.get('observation')
+    key = 'annotation.human.action.task_description'
+    if not isinstance(obs, dict) or not isinstance(obs.get(key), list):
+        raise ValueError(f'Expected observation[{key!r}] to contain the batch of instructions')
+    batch = len(obs[key])
+    if not batch or not all(isinstance(s, str) and s.strip() for s in obs[key]):
+        raise ValueError('Provide a nonempty instruction for each observation')
+    for name in ('image', 'wrist_image'):
+        image = obs.get('video.' + name)
+        if not isinstance(image, np.ndarray) or image.dtype != np.uint8 or image.shape != (batch, 1, 256, 256, 3):
+            raise ValueError(f'video.{name} requires a uint8 array shaped (B, 1, 256, 256, 3)')
+    for name in ('x', 'y', 'z', 'roll', 'pitch', 'yaw', 'gripper'):
+        state = obs.get('state.' + name)
+        width = 2 if name == 'gripper' else 1
+        if (not isinstance(state, np.ndarray) or state.dtype != np.float32
+                or state.shape != (batch, 1, width) or not np.isfinite(state).all()):
+            raise ValueError(f'state.{name} requires finite float32 values shaped (B, 1, {width})')
+    if request.get('options') is not None and not isinstance(request['options'], dict):
+        raise ValueError('options must be null or a mapping')
+    request.setdefault('options', None)
+    return request
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with Path(path).open('rb') as stream:
+        for block in iter(lambda: stream.read(8 << 20), b''):
+            h.update(block)
+    return h.hexdigest()
+
+
+def resolve(root, name):
+    path = (root / name).resolve()
+    if not path.is_relative_to(root.resolve()):
+        raise ValueError('Bundle path escapes root: ' + name)
+    return path
+
+
+def preflight(bundle, workspace):
+    bundle, workspace = Path(bundle).resolve(), Path(workspace).resolve()
+    cfg = json.loads((bundle / 'inference.json').read_text())
+    if cfg.get('schema') != 'sacq_single_request_v1':
+        raise ValueError('Unsupported inference bundle')
+    if cfg.get('condition') not in ('bf16', 'sacq', 'sacq1.5'):
+        raise ValueError('This entrypoint supports BF16 and SACQ A16 only')
+    for key in ('seed', 'denoising_steps'):
+        if type(cfg.get(key)) is not int or cfg[key] < (1 if key == 'denoising_steps' else 0) or (key == 'seed' and cfg[key] >= 2**32):
+            raise ValueError('Explicit valid ' + key + ' required')
+    files = cfg['files']
+    if not isinstance(files, dict) or not files:
+        raise ValueError('Nonempty file inventory required')
+    for name, digest in files.items():
+        if sha(resolve(bundle, name)) != digest:
+            raise ValueError('Input hash mismatch: ' + name)
+    for key in ('model', 'processor'):
+        directory = resolve(bundle, cfg[key])
+        actual = {str(p.relative_to(bundle)) for p in directory.rglob('*') if p.is_file()}
+        listed = {name for name in files if resolve(bundle, name).is_relative_to(directory)}
+        if not actual or actual != listed:
+            raise ValueError('Incomplete ' + key + ' inventory')
+    if cfg['request'] not in files:
+        raise ValueError('Request missing from inventory')
+    plan = dict(condition=cfg['condition'], selected_suites=[cfg['suite']])
+    if cfg['condition'] != 'bf16':
+        model = copy.deepcopy(cfg['workshop_model'])
+        refs = [model[k] for k in ('vlm', 'dit', 'vlm_spec', 'dit_spec')] + model['gptq']
+        for ref in refs:
+            if files.get(ref['path']) != ref['sha256']:
+                raise ValueError('Unbound quantized artifact: ' + ref['path'])
+            ref['path'] = str(resolve(bundle, ref['path']))
+        plan['workshop_model'] = model
+    elif 'workshop_model' in cfg:
+        raise ValueError('BF16 bundle must not contain a quantized model')
+    receipt = json.loads((workspace / 'SOURCE_RECEIPT.json').read_text())
+    if not receipt.get('sources'):
+        raise ValueError('Empty source receipt')
+    for row in receipt['sources']:
+        if sha(resolve(workspace, row['file'])) != row['sha256']:
+            raise ValueError('Staged source drift: ' + row['file'])
+    if not (workspace / 'libero_pro_eval/Isaac-GR00T-N1.7/gr00t/policy/gr00t_policy.py').is_file():
+        raise ValueError('Prepare a complete pinned GR00T checkout first')
+    return cfg, plan
+
+
+@contextmanager
+def _seeded(seed):
+    """Use a bundle seed without changing the caller's random streams."""
+    if seed is None:
+        yield
+        return
+    import numpy as np
+    import torch
+
+    python_state, numpy_state = random.getstate(), np.random.get_state()
+    try:
+        with torch.random.fork_rng(devices=[0]):
+            random.seed(seed)
+            np.random.seed(seed)
+            torch.default_generator.manual_seed(seed)
+            torch.cuda.manual_seed(seed)
+            yield
+    finally:
+        random.setstate(python_state)
+        np.random.set_state(numpy_state)
+
+
+class _Policy:
+    def __init__(self, policy, installation, paths):
+        self._policy = policy
+        self.installation = installation
+        self._paths = paths
+
+    def get_action(self, observation, options=None, *, seed=None):
+        """Predict a LIBERO action batch. Supply a seed to replay one call."""
+        import numpy as np
+        import torch
+        with patch.object(sys, 'path', self._paths + sys.path), torch.cuda.device(0), torch.inference_mode(), _seeded(seed):
+            actions, _ = self._policy.get_action(observation, options)
+        arrays = {key: np.asarray(value) for key, value in actions.items()}
+        if not arrays or any(value.size == 0 or not np.isfinite(value).all() for value in arrays.values()):
+            raise ValueError('Empty or nonfinite actions')
+        return arrays
+
+
+def load_policy(bundle, *, workspace):
+    """Load a verified A16 or BF16 bundle in the GR00T policy environment."""
+    bundle, workspace = Path(bundle).resolve(), Path(workspace).resolve()
+    cfg, plan = preflight(bundle, workspace)
+    return _load_verified(bundle, workspace, cfg, plan)
+
+
+def _compiler_print(message, **kwargs):
+    # The pinned GR00T compiler prints one progress line for each installed layer.
+    if message.startswith(('[quant-compiler] forcing ', '[quant-compiler] optimizing ',
+                           '[quant-compiler] applied codebook overlay to ')):
+        logging.getLogger(__name__).debug('%s', message)
+    else:
+        print(message, **kwargs)
+
+
+def _load_verified(bundle, workspace, cfg, plan):
+    if sys.flags.optimize:
+        raise ValueError('Use Python with assertions enabled for GR00T installation')
+    forbidden = ('VLM_', 'DIT_', 'ACT_QUANT', 'ACTION_HEAD_', 'TAC_', 'GR00T_CODEBOOK_', 'GR00T_CAPTURE_')
+    if any(k.startswith(forbidden) for k in os.environ):
+        raise ValueError('Remove inherited quantization/capture environment controls')
+    paths = [str(workspace / p) for p in (
+        'libero_pro_eval/Isaac-GR00T-N1.7', 'libero_pro_eval', 'gr00t_final_seed17_20260922',
+        'libero_transfer_quantstats_20260922', 'simplerenv_n17_feasibility_2026_08_27')]
+    groot = sys.modules.get('gr00t')
+    if groot is not None and str(Path(paths[0])/'gr00t') not in list(groot.__path__):
+        raise ValueError('Use the same prepared GR00T workspace for all policies in a process')
+    import torch
+    import transformers
+    from huggingface_hub import constants as hub_constants
+    with ExitStack() as stack:
+        stack.enter_context(patch.object(sys, 'path', paths + sys.path))
+        stack.enter_context(patch.dict(os.environ, HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1'))
+        stack.enter_context(patch.object(hub_constants, 'HF_HUB_OFFLINE', True))
+        if not torch.cuda.is_available():
+            raise RuntimeError('A CUDA GPU is required by the model installer')
+        stack.enter_context(torch.cuda.device(0))
+        stack.enter_context(_seeded(cfg['seed']))
+        for cls in (transformers.AutoProcessor, transformers.Qwen3VLProcessor,
+                    transformers.Qwen3VLForConditionalGeneration):
+            original = cls.from_pretrained
+            def local(cls, name, *args, _original=original, **kwargs):
+                if str(name) == 'nvidia/Cosmos-Reason2-2B':
+                    name = str(resolve(bundle, cfg['processor']))
+                    kwargs['local_files_only'] = True
+                return _original(name, *args, **kwargs)
+            stack.enter_context(patch.object(cls, 'from_pretrained', classmethod(local)))
+
+        from gr00t.policy.gr00t_policy import Gr00tPolicy, Gr00tSimPolicyWrapper
+        from gr00t.data.embodiment_tags import EmbodimentTag
+        from model_install import install
+        core = Gr00tPolicy(EmbodimentTag.LIBERO_PANDA, str(resolve(bundle, cfg['model'])),
+                           device='cuda:0', strict=True)
+        core.model.eval().requires_grad_(False)
+        if {p.dtype for p in core.model.parameters()} != {torch.bfloat16}:
+            raise ValueError('Expected a BF16 checkpoint before installation')
+        if core.model.action_head.num_inference_timesteps != cfg['denoising_steps']:
+            raise ValueError('Checkpoint denoising setting differs from the bundle')
+        if cfg['condition'] != 'bf16':
+            from gr00t.eval import cosmos_quant_shim
+            stack.enter_context(patch.object(cosmos_quant_shim, 'print', _compiler_print, create=True))
+        with torch.inference_mode():
+            installation = install(core.model, plan, cfg['suite'])
+            return _Policy(Gr00tSimPolicyWrapper(core), installation, paths)

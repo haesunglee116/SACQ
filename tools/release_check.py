@@ -99,7 +99,7 @@ def audit(root):
         except (ValueError, OSError, KeyError) as exc:
             errors.append(f'Acceleration bundle audit: {exc}')
     return dict(files_checked=count, errors=errors,
-                publication_license='present, review required' if (root/'LICENSE').is_file() else 'pending owner decision')
+                publication_license='present' if (root/'LICENSE').is_file() else 'missing')
 
 
 def main():
@@ -109,7 +109,7 @@ def main():
     args = parser.parse_args()
     result = audit(args.root.resolve())
     if args.publication and not (args.root/'LICENSE').is_file():
-        result['errors'].append('Top-level license remains undecided')
+        result['errors'].append('Missing top-level LICENSE')
     print(json.dumps(result, indent=2))
     return bool(result['errors'])
 
