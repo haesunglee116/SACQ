@@ -3,7 +3,7 @@
   "name": "gr00t_libero_sacq2_seed17",
   "status": "author_selected_paper_reference",
   "scientific_approval": false,
-  "description": "Archived SACQ2 configuration, not the 338-codebook software smoke and not a held-out reproduction claim.",
+  "description": "GR00T N1.7 SACQ 2-bit configuration for the four LIBERO suites.",
   "suites": [
     "libero_10",
     "libero_goal",

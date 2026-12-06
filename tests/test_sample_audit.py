@@ -38,6 +38,29 @@ class SampleAuditTests(unittest.TestCase):
         self.assertEqual(result['calibration_train_validation_overlap_episodes'], 1)
         a.validate_receipt(result)
 
+    def test_standard_evaluation_uses_verified_worker_episodes(self):
+        self.write('tasks', [dict(benchmark_family='fixture', task='a')])
+        plan = dict(root=str(self.root), worker_task_index=0,
+                    rollout=dict(environment_seed=17, episodes_per_task=1))
+        protocol = dict(sample_audit_status='PASS_DISJOINT',
+                        sample_audit_receipt=self.write('audit', a.audit(self.spec)))
+        self.assertEqual(a.validate_evaluation(plan, protocol)['status'], 'COMPLETE')
+        plan['rollout']['episodes_per_task'] = 2
+        with self.assertRaisesRegex(ValueError, 'differ from worker'):
+            a.validate_evaluation(plan, protocol)
+        protocol['sample_audit_receipt'] = self.write('forged', {'status': 'PASS_DISJOINT'})
+        with self.assertRaisesRegex(ValueError, 'Unsupported'):
+            a.validate_evaluation(plan, protocol)
+
+    def test_diagnostic_approval_cannot_certify_standard_evaluation(self):
+        protocol = dict(sample_audit_status='APPROVED_DIAGNOSTIC_ONLY',
+                        sample_audit_receipt=self.write('approval', {'fixture': True}),
+                        diagnostic_only=True, held_out=False)
+        with self.assertRaisesRegex(ValueError, 'explicit diagnostic labels'):
+            a.validate_evaluation({}, protocol)
+        self.assertEqual(a.validate_evaluation(dict(diagnostic_only=True, held_out=False),
+                                               protocol)['status'], 'COMPLETE_DIAGNOSTIC')
+
     def test_policy_call_difference_does_not_hide_overlap(self):
         self.replace('rollout', [dict(self.row, policy_call=99)])
         result = a.audit(self.spec)

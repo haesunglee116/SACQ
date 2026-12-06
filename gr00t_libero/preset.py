@@ -51,8 +51,6 @@ def apply(stage, bindings, preset_path=PRESET):
         assign(plan, 'rollout', preset['rollout'])
         assign(plan, 'language_action_nominal_bpw', selection['actual_nominal_bpw'])
         assign(plan, 'method', 'final_seed17')
-        assign(plan, 'diagnostic_only', True)
-        assign(plan, 'held_out', False)
     else:
         raise ValueError('Supported binding stages: index, calibration, evaluation')
     return result

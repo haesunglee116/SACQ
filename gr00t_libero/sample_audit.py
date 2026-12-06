@@ -104,6 +104,43 @@ def validate_receipt(receipt):
         raise ValueError('Sample audit is failed, changed or inconsistent with its inputs')
 
 
+def validate_evaluation(plan, protocol):
+    """Return completion metadata for this rollout under its bound sample audit."""
+    status = protocol.get('sample_audit_status')
+    labels = {'diagnostic_only', 'held_out'}
+    if status is None and 'sample_audit_receipt' not in protocol and not labels.intersection(protocol):
+        # Original externally authorized diagnostic protocols bind a labeled plan.
+        if plan.get('diagnostic_only') is True and plan.get('held_out') is False:
+            return {'status': 'COMPLETE_DIAGNOSTIC', 'diagnostic_only': True, 'held_out': False}
+    if status == 'APPROVED_DIAGNOSTIC_ONLY':
+        read_ref(protocol['sample_audit_receipt'])
+        for record in (protocol, plan):
+            if record.get('diagnostic_only') is not True or record.get('held_out') is not False:
+                raise ValueError('An approved diagnostic rollout requires explicit diagnostic labels')
+        return {'status': 'COMPLETE_DIAGNOSTIC', 'diagnostic_only': True, 'held_out': False}
+    if status != 'PASS_DISJOINT':
+        raise ValueError('Evaluation requires a verified sample audit')
+    for record in (protocol, plan):
+        if labels.intersection(record) and (
+            record.get('diagnostic_only') is not False or record.get('held_out') is not True
+        ):
+            raise ValueError('Evaluation labels conflict with disjoint sample audit')
+    receipt = read_ref(protocol['sample_audit_receipt'])
+    validate_receipt(receipt)
+    tasks = json.loads((Path(plan['root']) / 'tasks.json').read_text())
+    task = tasks[plan['worker_task_index']]
+    if not task.get('benchmark_family'):
+        raise ValueError('Audited evaluation tasks require the benchmark_family from the sample registry')
+    task_key = (task['benchmark_family'], task['task'])
+    rollout = plan['rollout']
+    expected = {(*task_key, rollout['environment_seed'], episode)
+                for episode in range(rollout['episodes_per_task'])}
+    audited = samples(read_ref(receipt['inputs']['stages']['rollout']))
+    if {row for row in audited if row[:2] == task_key} != expected:
+        raise ValueError('Audited rollout episodes differ from worker task')
+    return {'status': 'COMPLETE', 'sample_audit_status': status}
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--spec', type=Path, required=True)

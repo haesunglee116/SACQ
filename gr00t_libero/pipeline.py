@@ -6,7 +6,6 @@ It launches the supplied research workers only after explicit input validation.
 from __future__ import annotations
 import argparse
 import hashlib
-import importlib.util
 import json
 import os
 import posixpath
@@ -17,6 +16,11 @@ import sys
 import tarfile
 import tempfile
 from contextlib import contextmanager, ExitStack
+
+try:
+    from gr00t_libero import sample_audit
+except ModuleNotFoundError:
+    import sample_audit
 
 GR00T_REVISION='4b1dca9d88d2a0b9ea5a65aa61c82ff89f5c4f0e'
 LIBERO_REVISION='8f1084e3132a39270c3a13ebe37270a43ece2a01'
@@ -139,6 +143,8 @@ def prepare(workspace, gr00t_checkout=None, libero_checkout=None):
     staged.append({'file':'release_bank.py','sha256':sha(workspace/'release_bank.py')})
     shutil.copyfile(ROOT/'cache_identity.py',workspace/F/'release_cache_identity.py')
     staged.append({'file':F+'release_cache_identity.py','sha256':sha(workspace/F/'release_cache_identity.py')})
+    shutil.copyfile(ROOT/'sample_audit.py',workspace/F/'release_sample_audit.py')
+    staged.append({'file':F+'release_sample_audit.py','sha256':sha(workspace/F/'release_sample_audit.py')})
     overlaid={row['file'] for row in staged}
     staged.extend({'file':name,'sha256':sha(workspace/name)} for name in sorted(runtime_files) if name not in overlaid)
     atomic(workspace/'SOURCE_RECEIPT.json',{'sources':staged,
@@ -256,8 +262,7 @@ def validate_job(stage, job, workspace):
                         batch_cache=str, local_output=str, suite=str, tag=str, training=dict)
     else:
         required = dict(root=str, worker_task_index=int, rollout=dict, sources=list,
-                        repo=str, worker_source=str, socket_root=str, condition=str,
-                        diagnostic_only=bool, held_out=bool)
+                        repo=str, worker_source=str, socket_root=str, condition=str)
     for key, expected in required.items():
         value = job.get(key)
         if type(value) is not expected or (expected in (str, list, dict) and not value):
@@ -303,10 +308,7 @@ def check(cfg,stage):
         raise ValueError('Missing or changed sample audit receipt')
     audit_data=json.loads(Path(audit['path']).read_text())
     if audit_data.get('schema')=='sacq_sample_audit_v1':
-        module_spec=importlib.util.spec_from_file_location('release_sample_audit',ROOT/'sample_audit.py')
-        module=importlib.util.module_from_spec(module_spec)
-        module_spec.loader.exec_module(module)
-        module.validate_receipt(audit_data)
+        sample_audit.validate_receipt(audit_data)
         if specification['sample_audit_status']!=audit_data['status']:
             raise ValueError('Protocol/sample audit status mismatch')
     row=cfg['stages'][stage]
@@ -365,6 +367,13 @@ def check(cfg,stage):
             plan_ref={'path':str(config_path.resolve()),'sha256':sha(config_path)}
             if plan_ref not in evaluation_protocol.get('inputs',[]):
                 raise ValueError('Evaluation plan is absent from authorized protocol inputs')
+            sample_audit.validate_evaluation(job, evaluation_protocol)
+            if 'sample_audit_status' in evaluation_protocol:
+                for key in ('sample_audit_status', 'sample_audit_receipt'):
+                    if specification[key] != evaluation_protocol[key]:
+                        raise ValueError('Stage and evaluation protocol must identify the same sample audit')
+            elif specification['sample_audit_status'] != 'APPROVED_DIAGNOSTIC_ONLY':
+                raise ValueError('Archived diagnostic plans require an approved diagnostic stage protocol')
             if argv[1]!=str(job['worker_task_index']):
                 raise ValueError('Evaluation task argument differs from plan')
     return specification

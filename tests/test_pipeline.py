@@ -95,7 +95,7 @@ class PipelineTests(unittest.TestCase):
             self.cfg['stages']['evaluation']['protocol_manifest']=self.ref('extension.json')
             with self.assertRaises(ValueError):p.stage_protocol(self.cfg,'evaluation')
 
-    def test_public_audit_recomputed_before_execution(self):
+    def prepare_disjoint_audit(self):
         spec=importlib.util.spec_from_file_location('public_audit',MODULE.with_name('sample_audit.py'))
         audit=importlib.util.module_from_spec(spec); spec.loader.exec_module(audit)
         self.write('registry.json',dict(schema='sacq_task_registry_v1',
@@ -109,8 +109,22 @@ class PipelineTests(unittest.TestCase):
             task_registry=self.ref('registry.json'),stages=stages))
         self.write('audit.json',receipt)
         protocol=json.loads((self.root/'protocol.json').read_text())
+        del protocol['diagnostic_only'], protocol['held_out']
         protocol.update(sample_audit_status='PASS_DISJOINT',sample_audit_receipt=self.ref('audit.json'))
         self.write('protocol.json',protocol); self.cfg['protocol_manifest']=self.ref('protocol.json')
+
+    def test_managed_standard_evaluation(self):
+        self.prepare_disjoint_audit()
+        plan = self.job('evaluation')
+        del plan['diagnostic_only'], plan['held_out']
+        plan['rollout'] = dict(episodes_per_task=1, environment_seed=17)
+        self.replace_job('evaluation', plan)
+        self.write('evaluation_root/tasks.json', [dict(benchmark_family='fixture', task='task')])
+        self.prepare_managed_evaluation()
+        p.check(self.cfg, 'evaluation')
+
+    def test_public_audit_recomputed_before_execution(self):
+        self.prepare_disjoint_audit()
         p.check(self.cfg,'fitting')
         self.write('fitting_samples.json',{})
         with self.assertRaisesRegex(ValueError,'Manifest identity mismatch'):

@@ -131,10 +131,9 @@ class EvaluationJobTests(unittest.TestCase):
         result = jobs.Builder().build('evaluation', spec)
         self.assertEqual(result['workshop_model']['expected_sacq_count'], 1)
 
-    def test_diagnostic_must_not_be_promoted_to_held_out(self):
-        self.spec['plan'].update(diagnostic_only=False, held_out=True)
-        with self.assertRaisesRegex(ValueError, 'diagnostic-only'):
-            jobs.Builder().build('evaluation', self.spec)
+    def test_standard_plan_needs_no_diagnostic_labels(self):
+        del self.spec['plan']['diagnostic_only'], self.spec['plan']['held_out']
+        self.assertEqual(jobs.Builder().build('evaluation', self.spec), self.spec['plan'])
 
 
 if __name__ == '__main__':

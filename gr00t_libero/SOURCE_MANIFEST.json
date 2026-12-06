@@ -22,8 +22,8 @@
   {
     "file": "libero_transfer_quantstats_20260922/gr00t_rollout_model.py",
     "original_sha256": "968680a5c254f1de2e1197672fbcc076fb9762b43759a6774e13f23c05a9501b",
-    "export_sha256": "866b34ad87addf8569cac387cafb771f17225cae59730e691890f4649a03ec87",
-    "release_modification": "Explicit calibrated layer counts and per-layer frozen precision replace single-run constants; installation arithmetic unchanged."
+    "export_sha256": "c94eb3c7d0403289d229521b2523822ffa9021e061e0b8583421aaf7c0b31dc4",
+    "release_modification": "Explicit calibrated layer counts and per-layer frozen precision replace single-run constants; installation arithmetic unchanged. Remove unconditional diagnostic labeling for new runs."
   },
   {
     "file": "libero_pro_eval/measure_dit_single_layer_downgrade_sensitivity.py",
@@ -170,14 +170,14 @@
   {
     "file": "gr00t_final_seed17_20260922/rollout_worker.py",
     "original_sha256": "138bdc28e70b6ce4027b386d93d9c7aca7cfea46909b79203ad88d156e250b4b",
-    "export_sha256": "12f74a83702e73c5cb3de76f7eb1afe3d296928d29a89eca7fbbfa5c7115b1db",
-    "release_modification": "Normal import of materialized runtime instead of live source rewriting."
+    "export_sha256": "9bbf07da4c990f88721bc47223daa1db8c0b46cdf5726146d6e52502ec56f404",
+    "release_modification": "Normal import of materialized runtime instead of live source rewriting. Remove unconditional diagnostic labeling for new runs."
   },
   {
     "file": "gr00t_final_seed17_20260922/calibration_worker.py",
     "original_sha256": "9a5e651b43023ba72f9e3faee3c500f6ce4fd31373a31115be81144e1e9e7701",
-    "export_sha256": "73f33454710d667a87c2e90bebcbe0ea65c96f3539f0ae87d2f1fc258f54e4be",
-    "release_modification": "Explicit calibration configuration, background-install callback and output directory; numeric body preserved."
+    "export_sha256": "a74e5f97612225e35738cd6311cc44ded38da02eacbd21cf965bbe22b89df098",
+    "release_modification": "Explicit calibration configuration, background-install callback and output directory; numeric body preserved. Remove unconditional diagnostic labeling for new runs."
   },
   {
     "file": "gr00t_final_seed17_20260922/fixed_model.py",
@@ -187,8 +187,8 @@
   {
     "file": "gr00t_final_seed17_20260922/index_worker.py",
     "original_sha256": "e8edf6d4708845f5a5d8a86334ce67cc0e2c3990eb6a2ba92a01413373dc9d5e",
-    "export_sha256": "1581c4c4e866ebf2097fc030abf5560c2655f4fa66f158da26dbf57fbbada588",
-    "release_modification": "Progress and completion request counts use supplied records; numerical operations unchanged."
+    "export_sha256": "20c8dc617b5bad74659a1d94ada34ad7b3958557ef174261d815bd34040f22d1",
+    "release_modification": "Progress and completion request counts use supplied records; numerical operations unchanged. Remove unconditional diagnostic labeling for new runs."
   },
   {
     "file": "simplerenv_n17_feasibility_2026_08_27/sacq_compensation_stats_r1_2026_09_10.py",

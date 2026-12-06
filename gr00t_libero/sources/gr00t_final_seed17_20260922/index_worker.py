@@ -61,6 +61,6 @@ def main(path):
         dest=out/'bank'/(hashlib.sha256(name.encode()).hexdigest()[:24]+'.pt');stats.atomic_torch(dest,{'packed':q})
         rr=dict(layer=name,path=str(dest),sha256=sha(dest),job_sha256=sha(path),indices_only_verified=True,report=report,hook_calls=m.calls,token_rows=m.rows)
         save(out/(name+'.json'),rr);outputs.append(rr);del m,H,q,p;torch.cuda.empty_cache();print('LAYER_COMPLETE',name,flush=True)
-    save(out/'COMPLETE.json',dict(status='COMPLETE_DIAGNOSTIC',requests=len(j['records']),outputs=outputs,job_sha256=sha(path),held_out=False))
+    save(out/'COMPLETE.json',dict(status='COMPLETE',requests=len(j['records']),outputs=outputs,job_sha256=sha(path)))
 if __name__=='__main__':main(sys.argv[1])
 

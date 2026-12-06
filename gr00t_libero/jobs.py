@@ -194,7 +194,7 @@ class Builder:
             for shard in spec['index_shards']:
                 source = self.json(shard['job'])
                 complete = self.json(shard['completion'])
-                if complete.get('status') != 'COMPLETE_DIAGNOSTIC' or complete.get('job_sha256') != shard['job']['sha256']:
+                if complete.get('status') not in ('COMPLETE', 'COMPLETE_DIAGNOSTIC') or complete.get('job_sha256') != shard['job']['sha256']:
                     raise ValueError('Index completion does not belong to the completed job')
                 settings = validate_index(source.get('index_settings'))
                 if reference_index_settings is None:
@@ -241,8 +241,6 @@ class Builder:
         expected = self.json(dict(path=str(profile.resolve()), sha256=pipeline.sha(profile)))['rollout']
         if plan['rollout'] != expected:
             raise ValueError('Rollout differs from the supported pinned worker contract')
-        if plan['diagnostic_only'] is not True or plan['held_out'] is not False:
-            raise ValueError('Pinned worker supports diagnostic-only evidence')
         for key in ('root', 'repo', 'socket_root', 'worker_source', 'sim_source',
                     'sim_python', 'cosmos', 'noise_root', 'reset_audit_root'):
             if not isinstance(plan.get(key), str) or not Path(plan[key]).is_absolute():
@@ -295,7 +293,7 @@ class Builder:
             calibration = spec['calibration']
             job = self.json(calibration['job'])
             complete = self.json(calibration['completion'])
-            if complete.get('status') != 'COMPLETE_DIAGNOSTIC' or complete.get('job_sha256') != calibration['job']['sha256']:
+            if complete.get('status') not in ('COMPLETE', 'COMPLETE_DIAGNOSTIC') or complete.get('job_sha256') != calibration['job']['sha256']:
                 raise ValueError('Calibration completion identity mismatch')
             if complete.get('updates') != job['training']['expected_updates']:
                 raise ValueError('Calibration completion budget mismatch')

@@ -42,4 +42,4 @@ def install(model,plan,suite):
             if bias is not None:layer.bias.copy_(bias)
         layer.requires_grad_(False);replace_module(model,name,layer)
     model.eval().requires_grad_(False)
-    return dict(method='quantstats_gptq_cal',count=m['expected_sacq_count'],gptq_frozen=m['expected_gptq_count'],overlays=m,diagnostic_only=True,held_out=False)
+    return dict(method='quantstats_gptq_cal',count=m['expected_sacq_count'],gptq_frozen=m['expected_gptq_count'],overlays=m)

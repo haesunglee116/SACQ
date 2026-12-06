@@ -32,12 +32,11 @@ class PresetTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '111'):
             apply('index', binding)
 
-    def test_rollout_never_promotes_historical_data(self):
+    def test_rollout_settings_without_default_evidence_labels(self):
         result = apply('evaluation', {'plan': {}})
         self.assertEqual(result['plan']['rollout']['environment_seed'], 17)
-        self.assertFalse(result['plan']['held_out'])
-        with self.assertRaisesRegex(ValueError, 'conflicts'):
-            apply('evaluation', {'plan': {'held_out': True}})
+        self.assertNotIn('held_out', result['plan'])
+        self.assertNotIn('diagnostic_only', result['plan'])
 
     def test_allocation_is_actual_recorded_331_codebooks(self):
         import csv

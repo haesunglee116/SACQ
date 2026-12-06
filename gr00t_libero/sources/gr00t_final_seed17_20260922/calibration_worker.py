@@ -78,7 +78,7 @@ def main(path):
                          ('best_state', 'codebook_state.pt')):
             artifact=out/name
             outputs[key]=dict(path=str(artifact.resolve()),sha256=sha(artifact))
-        save(out/'TRAINING_COMPLETE.json',dict(status='COMPLETE_DIAGNOSTIC',
+        save(out/'TRAINING_COMPLETE.json',dict(status='COMPLETE',
             updates=latest['__meta__']['steps_done'],job_sha256=sha(path),outputs=outputs))
 if __name__=='__main__':main(sys.argv[1])
 
