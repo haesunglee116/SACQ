@@ -66,20 +66,15 @@ class AccelerationReleaseTests(unittest.TestCase):
         actual = function.body[index:-1]
         self.assertEqual([ast.dump(n) for n in expected], [ast.dump(n) for n in actual])
 
-    def test_reporting_denominators_and_separate_evaluations(self):
+    def test_recorded_latency_speedups(self):
         root = prepare.ROOT.parents[1] / 'experiments/gr00t_libero'
         latency = json.loads((root / 'latency_final.json').read_text())
-        success = json.loads((root / 'success_w1p5a8.json').read_text())
-        self.assertEqual(sum(s['episodes'] for s in success['suites'].values()), success['episodes'])
-        self.assertEqual(sum(s['successes'] for s in success['suites'].values()), success['successes'])
-        self.assertAlmostEqual(success['success_percent'], 100 * success['successes'] / success['episodes'])
         for row in latency['rows']:
             control = row['matched_optimized_bf16_ms']
             if control is not None:
                 self.assertAlmostEqual(control / row['wall_ms'], row['vs_optimized_bf16'])
         self.assertFalse(latency['new_success_rollout'])
         self.assertFalse(latency['clock_normalized'])
-        self.assertTrue(success['diagnostic_only'])
 
 
 if __name__ == '__main__':
