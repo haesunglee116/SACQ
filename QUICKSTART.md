@@ -5,7 +5,7 @@
 From the source checkout, use Linux x86_64 with an NVIDIA GPU, driver, CUDA toolkit, C++ compiler, Python 3.10+, Git, curl and uv. The Spatial example used an RTX 4090 and CUDA toolkit 12.4. Allow about 30 GB for its inputs and cache, plus space for the policy environment. Sign in with access to [Cosmos-Reason2-2B](https://huggingface.co/nvidia/Cosmos-Reason2-2B).
 
 ```bash
-work="$PWD/../sacq-spatial"
+work="$PWD/../sacq-work"
 bash tools/setup_gr00t.sh "$work"
 source "$work/policy/bin/activate"
 python -c 'from huggingface_hub import login; login()'
@@ -13,12 +13,25 @@ python -c 'from huggingface_hub import login; login()'
 
 <a id="generate-actions-with-gr00t-n17-on-gpu"></a>
 
-## Run the Spatial policy
+<a id="run-the-spatial-policy"></a>
 
-Generate an action chunk from the bundled observation. The first call downloads the weights. Each run writes named arrays to `actions.npz` and their shapes to `result.json` in a fresh output directory.
+## Run a LIBERO policy
+
+Choose `spatial`, `object`, `goal`, or `long`. Each W1.5 download includes one saved observation batch. Use the same bundle for either activation precision.
 
 ```bash
-bash examples/spatial_action.sh "$work" "$work/action-1"
+suite=spatial
+bundle="$work/inputs/$suite"
+python -m gr00t_libero.download_inference --suite "$suite" --output "$bundle"
+python -m gr00t_libero.inference --bundle "$bundle" --workspace "$work/workspace" --output "$work/action-1"
+```
+
+The default is A16. For A8 on an RTX 4090, install SageAttention once in the policy environment using a CUDA 12.8 toolkit, then pass `--activations a8`. Both modes write decoded actions to `actions.npz` in the output directory.
+
+```bash
+CUDA_HOME=/usr/local/cuda-12.8 TORCH_CUDA_ARCH_LIST=8.9 MAX_JOBS=4 uv pip install --no-build-isolation --no-deps \
+  'git+https://github.com/thu-ml/SageAttention.git@d1a57a546c3d395b1ffcbeecc66d81db76f3b4b5'
+python -m gr00t_libero.inference --bundle "$bundle" --workspace "$work/workspace" --activations a8 --output "$work/action-2"
 ```
 
 ### Use your own observation
@@ -30,7 +43,8 @@ python -m gr00t_libero.request_io \
     --image front.png --wrist-image wrist.png \
     --pose 0.42 0.10 0.23 0.0 1.57 0.0 --gripper 0.02 -0.02 \
     --instruction "Pick up the bowl" --output "$work/my-observation.msgpack"
-bash examples/spatial_action.sh "$work" "$work/my-action" "$work/my-observation.msgpack"
+python -m gr00t_libero.inference --bundle "$bundle" --workspace "$work/workspace" \
+    --request "$work/my-observation.msgpack" --output "$work/my-action"
 ```
 
 In Python, load the policy once and call `get_action` with each LIBERO observation dictionary. This example reads the bundled observation.
@@ -39,9 +53,10 @@ In Python, load the policy once and call `get_action` with each LIBERO observati
 from pathlib import Path
 from sacq.gr00t import load_policy, read_request
 
-work = Path("../sacq-spatial")
-policy = load_policy(work / "inputs", workspace=work / "workspace")
-obs = read_request((work / "inputs/request.msgpack").read_bytes())["observation"]
+work = Path("../sacq-work")
+bundle = work / "inputs/spatial"
+policy = load_policy(bundle, workspace=work / "workspace", activations="a16")
+obs = read_request((bundle / "request.msgpack").read_bytes())["observation"]
 actions = policy.get_action(obs)
 ```
 

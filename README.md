@@ -12,15 +12,14 @@ SACQ compresses vision-language-action policies by fitting codebooks to the role
 
 | I want to… | Start here |
 |---|---|
-| Generate actions from a LIBERO observation | [Run the Spatial policy](QUICKSTART.md#run-the-spatial-policy) |
+| Generate actions from a LIBERO observation | [Run a policy](QUICKSTART.md#run-a-libero-policy) |
 | Apply SACQ to my own GR00T N1.7 LIBERO checkpoint | [Quantize a checkpoint](QUICKSTART.md#quantize-your-gr00t-checkpoint) |
 
 ## Available artifacts
 
 | Artifact | What you can do with it | Download or source |
 |---|---|---|
-| GR00T N1.7 · LIBERO Spatial · W1.5A16 | Generate decoded actions from the example or your own LIBERO observation. | [Spatial inference bundle](https://github.com/haesunglee116/SACQ/releases/tag/inference-spatial-v1) |
-| GR00T N1.7 · LIBERO-10 · W1.5A8 | Run A8 inference and time the included observation on an RTX 4090. | [A8 inference bundle](https://github.com/haesunglee116/SACQ/releases/tag/inference-a8-v1) |
+| GR00T N1.7 · W1.5 weights | Run Spatial, Object, Goal, or Long with A16 or A8 activations. | [Four LIBERO policies](https://github.com/haesunglee116/SACQ/releases/tag/weights-w1p5-v1) |
 | LIBERO calibration observations | Load 576 training and 64 validation requests per suite for Spatial, Object, Goal, and Long. | [Four suite archives](https://github.com/haesunglee116/SACQ/releases/tag/calibration-v1) · [File manifest](data/libero_calibration/manifest.json) |
 | GR00T–LIBERO quantization pipeline | Run fitting, mixed-bit allocation, index reassignment, and action calibration with the required model and calibration inputs. | [Pipeline code](gr00t_libero/) · [SACQ2 preset](gr00t_libero/presets/gr00t_libero_sacq2_seed17.json) |
 

@@ -1,6 +1,6 @@
 {
   "schema": "sacq_inference_download_v1",
-  "description": "Generate action chunks from a LIBERO Spatial observation batch with W1.5A16.",
+  "description": "LIBERO Spatial W1.5 weights and example observation.",
   "inference": {
     "schema": "sacq_single_request_v1",
     "condition": "sacq",
@@ -793,7 +793,7 @@
     }
   },
   "archive": {
-    "url": "https://github.com/haesunglee116/SACQ/releases/download/inference-spatial-v1/sacq_spatial_w1p5a16_example_v1.tar.gz?download=1",
+    "url": "https://github.com/haesunglee116/SACQ/releases/download/weights-w1p5-v1/sacq_spatial_w1p5_v1.tar.gz",
     "sha256": "85160366cc2bc7cf8d94738425d666132f080614eb688571d849099838530709",
     "bytes": 839647359
   },

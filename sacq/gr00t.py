@@ -69,7 +69,7 @@ def preflight(bundle, workspace):
     if cfg.get('schema') != 'sacq_single_request_v1':
         raise ValueError('Unsupported inference bundle')
     if cfg.get('condition') not in ('bf16', 'sacq', 'sacq1.5'):
-        raise ValueError('This entrypoint supports BF16 and SACQ A16 only')
+        raise ValueError('Expected a GR00T BF16 or SACQ policy bundle')
     for key in ('seed', 'denoising_steps'):
         if type(cfg.get(key)) is not int or cfg[key] < (1 if key == 'denoising_steps' else 0) or (key == 'seed' and cfg[key] >= 2**32):
             raise ValueError('Explicit valid ' + key + ' required')
@@ -149,11 +149,11 @@ class _Policy:
         return arrays
 
 
-def load_policy(bundle, *, workspace):
-    """Load a verified A16 or BF16 bundle in the GR00T policy environment."""
+def load_policy(bundle, *, workspace, activations="a16"):
+    """Load a policy using a16 or a8 activation precision."""
     bundle, workspace = Path(bundle).resolve(), Path(workspace).resolve()
     cfg, plan = preflight(bundle, workspace)
-    return _load_verified(bundle, workspace, cfg, plan)
+    return _load_verified(bundle, workspace, cfg, plan, activations=activations)
 
 
 def _compiler_print(message, **kwargs):
@@ -165,7 +165,9 @@ def _compiler_print(message, **kwargs):
         print(message, **kwargs)
 
 
-def _load_verified(bundle, workspace, cfg, plan):
+def _load_verified(bundle, workspace, cfg, plan, *, activations="a16"):
+    if activations not in ('a8', 'a16') or (activations == 'a8' and cfg['condition'] == 'bf16'):
+        raise ValueError('Use a16 for BF16 or a16/a8 for a SACQ policy')
     if sys.flags.optimize:
         raise ValueError('Use Python with assertions enabled for GR00T installation')
     forbidden = ('VLM_', 'DIT_', 'ACT_QUANT', 'ACTION_HEAD_', 'TAC_', 'GR00T_CODEBOOK_', 'GR00T_CAPTURE_')
@@ -213,4 +215,7 @@ def _load_verified(bundle, workspace, cfg, plan):
             stack.enter_context(patch.object(cosmos_quant_shim, 'print', _compiler_print, create=True))
         with torch.inference_mode():
             installation = install(core.model, plan, cfg['suite'])
+            if activations == 'a8':
+                from .gr00t_a8 import install as install_a8
+                installation['a8'] = install_a8(core.model, plan['workshop_model'])
             return _Policy(Gr00tSimPolicyWrapper(core), installation, paths)

@@ -1,4 +1,4 @@
-"""Download the pinned representative BF16/SACQ A16 inputs, then verify them.
+"""Download the selected GR00T–LIBERO policy inputs, then verify them.
 
 Requires huggingface_hub; Cosmos access uses your own Hugging Face authorization.
 """
@@ -26,6 +26,9 @@ def inference_settings(config):
 def download_identity(record):
     manifest = record['manifest'].copy()
     manifest.pop('description', None)
+    # Mirrors may move a byte-identical archive between releases.
+    if 'sha256' in manifest['archive']:
+        manifest['archive'] = {k: v for k, v in manifest['archive'].items() if k != 'url'}
     manifest['inference'] = inference_settings(manifest['inference'])
     return dict(record, manifest=manifest)
 
@@ -111,13 +114,17 @@ def materialize(manifest, output, *, local_model=None, local_processor=None, con
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    p.add_argument('--manifest', type=Path, default=Path(__file__).parent/'presets/inference_spatial_w1p5a16.json')
+    group = p.add_mutually_exclusive_group()
+    group.add_argument('--manifest', type=Path)
+    group.add_argument('--suite', choices=('spatial', 'object', 'goal', 'long'), default='spatial')
     p.add_argument('--output', required=True, type=Path)
     p.add_argument('--condition', choices=('bf16', 'sacq'), default='sacq')
     p.add_argument('--local-model', type=Path, help='Reuse an exact existing checkpoint; hashes must match')
     p.add_argument('--local-processor', type=Path, help='Reuse an exact existing Cosmos snapshot; hashes must match')
     a = p.parse_args()
-    materialize(json.loads(a.manifest.read_text()), a.output, local_model=a.local_model,
+    filename = 'inference_spatial_w1p5a16.json' if a.suite == 'spatial' else f'inference_{a.suite}_w1p5.json'
+    manifest = a.manifest or Path(__file__).parent / 'presets' / filename
+    materialize(json.loads(manifest.read_text()), a.output, local_model=a.local_model,
                 local_processor=a.local_processor, condition=a.condition)
 
 

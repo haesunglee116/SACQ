@@ -29,6 +29,7 @@ class DownloadTests(unittest.TestCase):
             m['inference'].update(schema='sacq_a8_fixed_input_bundle_v1', scope='Previous caption')
             materialize(m,out,local_model=model)
             m['description'] = 'Updated instructions'
+            m['archive']['url'] = (root/'moved-archive.tar.gz').as_uri()
             m['inference']['scope'] = 'Updated caption'
             materialize(m,out,local_model=model)
             self.assertEqual((out/'request.msgpack').read_bytes(),b'demo')

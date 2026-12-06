@@ -20,7 +20,7 @@ def custom_request(path):
     return read_request(raw), hashlib.sha256(raw).hexdigest()
 
 
-def run(bundle, workspace, output, request_path=None):
+def run(bundle, workspace, output, request_path=None, *, activations="a16"):
     if sys.flags.optimize:
         raise ValueError('Python -O is unsupported: original installers use assertions')
     cfg, plan = preflight(bundle, workspace)
@@ -32,7 +32,7 @@ def run(bundle, workspace, output, request_path=None):
         import torch
 
         print('Loading model', flush=True)
-        policy = _load_verified(Path(bundle).resolve(), Path(workspace).resolve(), cfg, plan)
+        policy = _load_verified(Path(bundle).resolve(), Path(workspace).resolve(), cfg, plan, activations=activations)
         if request is None:
             from gr00t.policy.server_client import MsgSerializer
             request = MsgSerializer.from_bytes(resolve(Path(bundle), cfg['request']).read_bytes())
@@ -40,7 +40,7 @@ def run(bundle, workspace, output, request_path=None):
         arrays = policy.get_action(request['observation'], request['options'], seed=cfg['seed'])
         np.savez(output / 'actions.npz', **arrays)
         result = dict(status='COMPLETE', scope='single_request_inference',
-                      condition=cfg['condition'], request_id=request['request_id'], request_sha256=request_hash,
+                      condition=cfg['condition'], activations=activations, request_id=request['request_id'], request_sha256=request_hash,
                       config_sha256=sha(bundle / 'inference.json'), entrypoint_sha256=sha(__file__),
                       source_receipt_sha256=sha(workspace / 'SOURCE_RECEIPT.json'),
                       seed=cfg['seed'], denoising_steps=cfg['denoising_steps'],
@@ -60,6 +60,7 @@ def main():
     p.add_argument('--workspace', required=True, type=Path)
     p.add_argument('--output', type=Path)
     p.add_argument('--check', action='store_true', help='Hash/input checks only; no GPU imports')
+    p.add_argument('--activations', choices=('a16', 'a8'), default='a16')
     p.add_argument('--request', type=Path, help='Use a local LIBERO observation batch instead of the bundled request')
     a = p.parse_args()
     if a.check:
@@ -70,7 +71,7 @@ def main():
     else:
         if a.output is None:
             p.error('--output is required for inference')
-        run(a.bundle, a.workspace, a.output, a.request)
+        run(a.bundle, a.workspace, a.output, a.request, activations=a.activations)
 
 
 if __name__ == '__main__':
