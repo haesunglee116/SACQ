@@ -1,4 +1,4 @@
-"""Load a GR00T N1.7 LIBERO inference bundle for repeated action prediction."""
+"""Load a GR00T N1.7 inference bundle for repeated action prediction."""
 from contextlib import contextmanager, ExitStack
 import copy
 import hashlib
@@ -12,12 +12,17 @@ import sys
 from unittest.mock import patch
 
 
-def read_request(raw):
-    """Decode a saved LIBERO observation batch from MessagePack bytes."""
+def read_request(raw, *, suite=None):
+    """Decode a saved GR00T observation batch from MessagePack bytes."""
     import msgpack
     import numpy as np
 
     def unpack(obj):
+        if obj.get(b'nd') is True:
+            dtype = np.dtype(obj[b'type'])
+            if dtype.kind not in 'buif':
+                raise ValueError('Unsupported observation dtype')
+            return np.frombuffer(obj[b'data'], dtype=dtype).reshape(tuple(obj[b'shape'])).copy()
         if '__ndarray_class__' in obj:
             return np.load(io.BytesIO(obj['as_npy']), allow_pickle=False)
         return obj
@@ -32,13 +37,17 @@ def read_request(raw):
     batch = len(obs[key])
     if not batch or not all(isinstance(s, str) and s.strip() for s in obs[key]):
         raise ValueError('Provide a nonempty instruction for each observation')
-    for name in ('image', 'wrist_image'):
+    google = suite == 'simpler_google' if suite is not None else 'state.rw' in obs
+    cameras = ('image',) if google else ('image', 'wrist_image')
+    frame_width = 320 if google else 256
+    for name in cameras:
         image = obs.get('video.' + name)
-        if not isinstance(image, np.ndarray) or image.dtype != np.uint8 or image.shape != (batch, 1, 256, 256, 3):
-            raise ValueError(f'video.{name} requires a uint8 array shaped (B, 1, 256, 256, 3)')
-    for name in ('x', 'y', 'z', 'roll', 'pitch', 'yaw', 'gripper'):
+        if not isinstance(image, np.ndarray) or image.dtype != np.uint8 or image.shape != (batch, 1, 256, frame_width, 3):
+            raise ValueError(f'video.{name} requires a uint8 array shaped (B, 1, 256, {frame_width}, 3)')
+    rotations = ('rx', 'ry', 'rz', 'rw') if google else ('roll', 'pitch', 'yaw')
+    for name in ('x', 'y', 'z', *rotations, 'gripper'):
         state = obs.get('state.' + name)
-        width = 2 if name == 'gripper' else 1
+        width = 2 if name == 'gripper' and not google else 1
         if (not isinstance(state, np.ndarray) or state.dtype != np.float32
                 or state.shape != (batch, 1, width) or not np.isfinite(state).all()):
             raise ValueError(f'state.{name} requires finite float32 values shaped (B, 1, {width})')
@@ -90,7 +99,8 @@ def preflight(bundle, workspace):
     plan = dict(condition=cfg['condition'], selected_suites=[cfg['suite']])
     if cfg['condition'] != 'bf16':
         model = copy.deepcopy(cfg['workshop_model'])
-        refs = [model[k] for k in ('vlm', 'dit', 'vlm_spec', 'dit_spec')] + model['gptq']
+        keys = ('vlm', 'dit') if cfg['suite'] == 'simpler_google' else ('vlm', 'dit', 'vlm_spec', 'dit_spec')
+        refs = [model[k] for k in keys] + model['gptq']
         for ref in refs:
             if files.get(ref['path']) != ref['sha256']:
                 raise ValueError('Unbound quantized artifact: ' + ref['path'])
@@ -138,7 +148,7 @@ class _Policy:
         self._paths = paths
 
     def get_action(self, observation, options=None, *, seed=None):
-        """Predict a LIBERO action batch. Supply a seed to replay one call."""
+        """Predict a GR00T action batch. Supply a seed to replay one call."""
         import numpy as np
         import torch
         with patch.object(sys, 'path', self._paths + sys.path), torch.cuda.device(0), torch.inference_mode(), _seeded(seed):
@@ -166,6 +176,9 @@ def _compiler_print(message, **kwargs):
 
 
 def _load_verified(bundle, workspace, cfg, plan, *, activations="a16"):
+    google = cfg['suite'] == 'simpler_google'
+    if google and activations != 'a16':
+        raise ValueError('SimplER Google bundles use A16')
     if activations not in ('a8', 'a16') or (activations == 'a8' and cfg['condition'] == 'bf16'):
         raise ValueError('Use a16 for BF16 or a16/a8 for a SACQ policy')
     if sys.flags.optimize:
@@ -203,7 +216,8 @@ def _load_verified(bundle, workspace, cfg, plan, *, activations="a16"):
         from gr00t.policy.gr00t_policy import Gr00tPolicy, Gr00tSimPolicyWrapper
         from gr00t.data.embodiment_tags import EmbodimentTag
         from model_install import install
-        core = Gr00tPolicy(EmbodimentTag.LIBERO_PANDA, str(resolve(bundle, cfg['model'])),
+        embodiment = EmbodimentTag.SIMPLER_ENV_GOOGLE if google else EmbodimentTag.LIBERO_PANDA
+        core = Gr00tPolicy(embodiment, str(resolve(bundle, cfg['model'])),
                            device='cuda:0', strict=True)
         core.model.eval().requires_grad_(False)
         if {p.dtype for p in core.model.parameters()} != {torch.bfloat16}:
@@ -214,7 +228,11 @@ def _load_verified(bundle, workspace, cfg, plan, *, activations="a16"):
             from gr00t.eval import cosmos_quant_shim
             stack.enter_context(patch.object(cosmos_quant_shim, 'print', _compiler_print, create=True))
         with torch.inference_mode():
-            installation = install(core.model, plan, cfg['suite'])
+            if google and cfg['condition'] != 'bf16':
+                from .gr00t_simpler import install_weights
+                installation = install_weights(core.model, plan['workshop_model'])
+            else:
+                installation = install(core.model, plan, cfg['suite'])
             if activations == 'a8':
                 from .gr00t_a8 import install as install_a8
                 installation['a8'] = install_a8(core.model, plan['workshop_model'])

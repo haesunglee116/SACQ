@@ -15,16 +15,16 @@ if not __package__:
 from sacq.gr00t import _load_verified, preflight, read_request, resolve, sha
 
 
-def custom_request(path):
+def custom_request(path, *, suite=None):
     raw = Path(path).read_bytes()
-    return read_request(raw), hashlib.sha256(raw).hexdigest()
+    return read_request(raw, suite=suite), hashlib.sha256(raw).hexdigest()
 
 
 def run(bundle, workspace, output, request_path=None, *, activations="a16"):
     if sys.flags.optimize:
         raise ValueError('Python -O is unsupported: original installers use assertions')
     cfg, plan = preflight(bundle, workspace)
-    request, request_hash = custom_request(request_path) if request_path is not None else (None, cfg['files'][cfg['request']])
+    request, request_hash = custom_request(request_path, suite=cfg['suite']) if request_path is not None else (None, cfg['files'][cfg['request']])
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     try:
@@ -34,8 +34,12 @@ def run(bundle, workspace, output, request_path=None, *, activations="a16"):
         print('Loading model', flush=True)
         policy = _load_verified(Path(bundle).resolve(), Path(workspace).resolve(), cfg, plan, activations=activations)
         if request is None:
-            from gr00t.policy.server_client import MsgSerializer
-            request = MsgSerializer.from_bytes(resolve(Path(bundle), cfg['request']).read_bytes())
+            raw = resolve(Path(bundle), cfg['request']).read_bytes()
+            if cfg['suite'] == 'simpler_google':
+                request = read_request(raw, suite=cfg['suite'])
+            else:
+                from gr00t.policy.server_client import MsgSerializer
+                request = MsgSerializer.from_bytes(raw)
         print('Generating actions', flush=True)
         arrays = policy.get_action(request['observation'], request['options'], seed=cfg['seed'])
         np.savez(output / 'actions.npz', **arrays)
@@ -54,19 +58,19 @@ def run(bundle, workspace, output, request_path=None, *, activations="a16"):
         raise
 
 
-def main():
+def main(*, activation_choices=('a16', 'a8')):
     p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument('--bundle', required=True, type=Path)
     p.add_argument('--workspace', required=True, type=Path)
     p.add_argument('--output', type=Path)
     p.add_argument('--check', action='store_true', help='Hash/input checks only; no GPU imports')
-    p.add_argument('--activations', choices=('a16', 'a8'), default='a16')
-    p.add_argument('--request', type=Path, help='Use a local LIBERO observation batch instead of the bundled request')
+    p.add_argument('--activations', choices=activation_choices, default='a16')
+    p.add_argument('--request', type=Path, help='Use a local GR00T observation batch instead of the bundled request')
     a = p.parse_args()
     if a.check:
         cfg, _ = preflight(a.bundle, a.workspace)
         if a.request is not None:
-            custom_request(a.request)
+            custom_request(a.request, suite=cfg['suite'])
         print(json.dumps(dict(status='INPUTS_VERIFIED', condition=cfg['condition'], gpu_tested=False)))
     else:
         if a.output is None:

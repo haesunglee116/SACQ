@@ -1,0 +1,1043 @@
+{
+  "schema": "sacq_inference_download_v1",
+  "description": "SimplER Google Robot W2 weights and example observation.",
+  "inference": {
+    "schema": "sacq_single_request_v1",
+    "suite": "simpler_google",
+    "condition": "sacq",
+    "model": "model",
+    "processor": "processor",
+    "request": "request.msgpack",
+    "seed": 20261021,
+    "denoising_steps": 4,
+    "files": {
+      "processor/model.safetensors": "fa5a6e6ef4fce40216b185cc48a3b24d31637ac3e2ba69c107ed1f389c1e6ede",
+      "processor/tokenizer_config.json": "c2da771801886ad9ae98181793ffd3dfb7f1af30f6f7c6a4e15d7dbba52e2399",
+      "processor/video_preprocessor_config.json": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13",
+      "processor/config.json": "bec4b3d446efa05807365c9e1cec03ac590836879d02f3a6da879971154bdd3b",
+      "processor/merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+      "processor/generation_config.json": "1e241830b48b397cb0900101421df5450baddc7adf01e5fc86b5615865f3bae4",
+      "processor/preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+      "processor/chat_template.json": "6f8a6a55027e3da5160105556cda5dd69f6423f1c32645f6730d32de7773d0c4",
+      "processor/tokenizer.json": "a5d85b6dcc535e6b93115a9ef287e6132fdbf30270da6218194ba742261173c7",
+      "processor/vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "model/config.json": "ce763f74ad1cda2ca9e67491229cbc5810d83cae675cb4dad839a69a9731fd97",
+      "model/embodiment_id.json": "abc4a749389837416a102d9455a8c089336f2e417afb18565703b9944974bc35",
+      "model/model-00001-of-00002.safetensors": "4a274d31d864a9ddb8092a28363d2191e345164dc3e22bc810f217a39481975e",
+      "model/model-00002-of-00002.safetensors": "9ef5943b3f316e2e18b1f25fb271f0d5b64d93103144f800508af9a1972aee8e",
+      "model/model.safetensors.index.json": "407804ea5a62f4f8823f48811ae0edbb82fac101e9cf4d7273e6e2f692bb4d59",
+      "model/processor_config.json": "554ef61f948d97463dd43f90beaa8e16bdf9002f1ca792863723a3a5abf7ff73",
+      "model/statistics.json": "7ecb5393c3e989d53de260596709c826e45b5d7b7b6821567f8960589051684c",
+      "request.msgpack": "50dca5289fa37a34313ca6ed064f80a80cdf4f11c4869e23bddeec295f723528",
+      "quantized/vlm.pt": "9faceae662b26f5d6ea92dd379d69d43b3c4941758f5619010dca8b4bcf6ee01",
+      "quantized/dit.pt": "b8d327c04743231ac048d1455a5c37ae6672be579fedf561094a7453a92247f6",
+      "quantized/scalar_000.pt": "75c592bfdd31fa2ca21b4fc9e262d2859d23993e1611187954a90e0ec92b6ab4",
+      "quantized/scalar_001.pt": "04a5c2a1ee3b87fb0e742062ea10bef046ab5e3008949d2be98e9b2d6e8952f6",
+      "quantized/scalar_002.pt": "c658c3b70f61f1d9786c74cfd9ab22606b9e3e048e1530466b24080033d1c010",
+      "quantized/scalar_003.pt": "189ce361a5f6fe4a976e522e8bd315c35117eaf1826e78ad038ae8ce242f7ae6",
+      "quantized/scalar_004.pt": "04b36b28baa1dc5cb94cde083f18ca5fd5d1f6a6732f91f62f4db864a0d97883",
+      "quantized/scalar_005.pt": "7728311fef28807da2fec362764c5d6a4d03535c768b3886bde83c6e7f978325",
+      "quantized/scalar_006.pt": "2aef467a2addfe2ac24f31dd2bab386374d77285a6903545abc3a73f51e7db14",
+      "quantized/scalar_007.pt": "b81feb71ab6af9715096320478b7152ad692755cf5491750986707367bbb8558",
+      "quantized/scalar_008.pt": "4a9d7b3150ab565f756530980890d49a2e37c3115b9c5d2de3de536e01b4a92e",
+      "quantized/scalar_009.pt": "0ba505792071d109e5271d080e690ff86d69fd028dc3806610bf718944cfd635",
+      "quantized/scalar_010.pt": "c7dc18eab203513b58f88811ce454c7c5ff75d7162a4ed624fbef69fa49fc539",
+      "quantized/scalar_011.pt": "cab424701f1ddee5ec3e6b53bbf1d41749bcde9e985fcbe6d7119231b347670d",
+      "quantized/scalar_012.pt": "b233ad952d7f54f9ab78b238ca120cd3e112e8eb32444bf8d081dc75561644dd",
+      "quantized/scalar_013.pt": "8d724157ceda0192232f911158c764f0367efd061721a16c3ccfcbdba66f0b19",
+      "quantized/scalar_014.pt": "a0b71c7f78bae3d814493972adcbfea8c1653cd9db11d83754541ccb8a7377db",
+      "quantized/scalar_015.pt": "e1df826e4f127309b81103aa4aa463d06941acfbcf484ba0d3caae1121feb135",
+      "quantized/scalar_016.pt": "aab224198055c87e756997cd873741ac1ec3a2b1d952a1d93bf341927a10b297",
+      "quantized/scalar_017.pt": "311f53b383d47b1162fbd061f489fce8ffcdc6a5be58a2faa78bb0e2496be1f4",
+      "quantized/scalar_018.pt": "a7ed204c71e8d8bc279e0bc2592dbcb026e273bca9448bda7764f9ee4853822c",
+      "quantized/scalar_019.pt": "0d3560888b73ead6f2fa3e7fd016a7fec8bab5ac2dcc3e9ebe1af1b931c70a5f",
+      "quantized/scalar_020.pt": "9c45f785293f146cee6195128e51170f896094ebb7e8e9fb6db3ddf7e1180d63",
+      "quantized/scalar_021.pt": "011bb66c07247791dae601a9ea6aad15c6aabdfb56778e4f1a04711d9a8a1aa9",
+      "quantized/scalar_022.pt": "4b453dca9343f54c640446d18c7b8b6791699622bbc20b20ea6504613a43aa7f",
+      "quantized/scalar_023.pt": "fe980d6e351be97d94b9383bd56e902f8f066566b9ea2c998ed2a895da19b299",
+      "quantized/scalar_024.pt": "de8e120e85c10050473735345c0f215656bec0946b0d95fd11f7d9c15d4dae79",
+      "quantized/scalar_025.pt": "8018ac91f3f41ef9940c6aa847860e5802377d783c945885e99ca82fa56ab64c",
+      "quantized/scalar_026.pt": "2131cc26249dc6cfae7f44facbffdb06973031111b806942b7cdad31ca9d7f74",
+      "quantized/scalar_027.pt": "16070944395e63e8ff41843516e26894108f96289f9ac2754585213699055c78",
+      "quantized/scalar_028.pt": "995d00c44952691bcd500d9b952658253ba52ddc69e670e5377defa7b47e132d",
+      "quantized/scalar_029.pt": "739c855c14188e0edbf1b5f27702aa03931d48ba05452deeb2be3371849fe15d",
+      "quantized/scalar_030.pt": "52aecc1edcb43128ac995be9a7bb449a745678cbcb9be3622da5e013c61b4088",
+      "quantized/scalar_031.pt": "10a267e6b301fc23604cba2593f76ce9f98e0242b9c71fbb90d04271168d9a82",
+      "quantized/scalar_032.pt": "54e97f70576be8d01728772e0479eb8a829fa8b4c52a388c93064a622e6baf55",
+      "quantized/scalar_033.pt": "6db40b5a468f6713826f427140cb9b59d510f87a31a6db2f0501acba7f2c21e4",
+      "quantized/scalar_034.pt": "15546ecb2732c80e5ba81471d1af94f7cfaceee53c28c0dda1a7ba3593074939",
+      "quantized/scalar_035.pt": "0e4342cd8d8730cf37a0a4a1b81ffae0fc168d04c80d27e9a88c2f3215e458a9",
+      "quantized/scalar_036.pt": "93f185e21096fcf933fcb73a66eb5689e79ada3fa9d6897986c25bc8387c4601",
+      "quantized/scalar_037.pt": "ad7aa9f3c1e7d1071fa8add7e16baafcd4242c2d29b2a5019be820063c032dcd",
+      "quantized/scalar_038.pt": "ec16285424cea06c10ecd4d51c88054cd3f4f91ebe37e33dbe44371063b6c0c3",
+      "quantized/scalar_039.pt": "a244e4eccd1f0ca3a28dd8b9c29ef2a1d06cf614bca9361f7bf1227c76811a02",
+      "quantized/scalar_040.pt": "803f6dd2a7e65f0b1cde7b86315a1967ef56a1fe5e02ab9a7e4b36a049d85bf2",
+      "quantized/scalar_041.pt": "cb8f3643fc90263d1d23c762e35a589014c900bb1251e095a2d1f8568df3eab3",
+      "quantized/scalar_042.pt": "a61641e8a29ed3e1b09a3dec03e692842b8f370fd541ba25ebbb81aa4028015d",
+      "quantized/scalar_043.pt": "e3cb9b088e6bde9ae7f86e38359ec2bab0fce5e1d59d8001517240ceee819054",
+      "quantized/scalar_044.pt": "0e527eeb4d23da1761e2bfeab31fa410e9d138ce27c90ee7bc49fd8e1b617510",
+      "quantized/scalar_045.pt": "23ae0292df2d65d0f1b5ed86eb1a5abc0d85ba7b86a3abcfd2503f330db55840",
+      "quantized/scalar_046.pt": "7dc68923e572096d0d7cf5ec9c5d3226bd88827bce642f29ff97aadea3f85764",
+      "quantized/scalar_047.pt": "31000bda0a22d2c1d42cbee28a63e38b3c1722861618c11a251a99b219616d8d",
+      "quantized/scalar_048.pt": "92925dc9f5c208eeb52e17d0697e70dc4fc22e544b4df0aebf79e698651f83ed",
+      "quantized/scalar_049.pt": "3d5cf9e6cb06f5e1760262dff21404542b85b4106d902dd9ae873071cde6c3d7",
+      "quantized/scalar_050.pt": "077846ce0d00fa7ca51761e16697280b55c6d12d4c3b9d6837e1763b157fce02",
+      "quantized/scalar_051.pt": "491dbd9ffc7409aa37fd16d0ec2b6effb3fa260815d8bd07bcd75cf43c4f80f0",
+      "quantized/scalar_052.pt": "5ceead01a9f81a9f432f0e67ebb3cce08f80b53e6e69dd7edd8007776b1a7c7d",
+      "quantized/scalar_053.pt": "459b858b947897d60358e30f1003239732f028f186ade211b1c5506910c87140",
+      "quantized/scalar_054.pt": "e796679ccbaf0ca1431981c40e50e9af85070386f5794f589397501f0a1dc0f3",
+      "quantized/scalar_055.pt": "96cb5cb30f420c776824f7d2fb03624dcc330fcf36bf7853773aec1c912a594b",
+      "quantized/scalar_056.pt": "e5aa3cebb748f81b4351e73ace003b9e72e21d9f658b98a3bbf5b2269152a46f",
+      "quantized/scalar_057.pt": "1ad288213209ae5462ed6f559eb8eb1308a151f1ced813910ada01a0c3f5b83d",
+      "quantized/scalar_058.pt": "ad0d8f1d050604620ff563fdba4919eaad3797cc5969b060af5e3556278eba16",
+      "quantized/scalar_059.pt": "d45e5e42b62426ad68b911cc0f301c70d72191bddd62a1b6ba262ef2ccb9092c",
+      "quantized/scalar_060.pt": "3c466e2ec492028ee5fea132c011935b55e678e4d121ead1d8f048aa37387c0d",
+      "quantized/scalar_061.pt": "0204d4169088d94dd5b65e311f93cc3f16ba7fc7bae58aff31b507a3e336a9d2",
+      "quantized/scalar_062.pt": "e10e94ef429776639fd698a5b124d2606c8310e81897c0e2dd8649f854a3a768",
+      "quantized/scalar_063.pt": "086821f239da26a5dc53436f7489bfc0bb38dd555f0b2fb3a19508afb7a0780b",
+      "quantized/scalar_064.pt": "45d0b08b857bc15bcc42e8956de2fcdd27daff955f4cf927471c0120c230e166",
+      "quantized/scalar_065.pt": "9af3724233efcead4c6e1c032c80c754db5bf1874dea17d7424dab23fda561c3",
+      "quantized/scalar_066.pt": "6b19de10db68ed0c5940fa595c4c5633552aefa8e91e2ec83528520128623d3f",
+      "quantized/scalar_067.pt": "e9c174af2733708ad7d8212469f0478ee202b19d248174ce06c21c89f878a2c6",
+      "quantized/scalar_068.pt": "be135ad4ba15d492024cd1f60079bc70cc3a2c528b8e159a9ec3d1d998803448",
+      "quantized/scalar_069.pt": "62f6301ec7dd39b12f679a5696c950f08517cc094d23b95641c3099b77e48fb1",
+      "quantized/scalar_070.pt": "086449ba11e9f3e8e32f033204627bf372a2cff73685b01cdcf99738ad3b3561",
+      "quantized/scalar_071.pt": "1c35782ac2ec9f9aee1af641df45d0337678c58b3dc342dd74fe9203f1a1507b",
+      "quantized/scalar_072.pt": "614443a68f51bfcb16e08a7f7601aca27a8e33af3564459bf86c0883b33e7cce",
+      "quantized/scalar_073.pt": "79346ba3f5bb736fd15c8b508a5e73fcf1677a6fd60f3054c08ae375018dd2d3",
+      "quantized/scalar_074.pt": "52ae707de59579f71f7cdde68200c7b430783e0a9bd06d976470ef3c6572c23a",
+      "quantized/scalar_075.pt": "9d3f2756d4a70f2a136de027d06ada3f04b0ad92e8706c79dfe8f963ffb12466",
+      "quantized/scalar_076.pt": "e18e0c383ebf53821eb6263ede2700582a27a7f218a198cfb2e36e09fc421d79",
+      "quantized/scalar_077.pt": "aef05d68896c1f9271583379239287b9287f2a49173b882313423ffa3b602da3",
+      "quantized/scalar_078.pt": "ea2a424a718e737356b92755a4053e87e697cd5de0d8d12e7c729986a532cc5b",
+      "quantized/scalar_079.pt": "fe9694a56caa14f08d8c73c6b7b42ee9951e0f5d9bd78c578da23a8cd0e0e04c",
+      "quantized/scalar_080.pt": "79f8ca291c795bb475789735ab0e1b0165b5f6968e34797a17022d394461c532",
+      "quantized/scalar_081.pt": "f18f26aedf67b301d74467adba3a3ae100528a067ddd0ef91af2625a90bf20ac",
+      "quantized/scalar_082.pt": "8c57035d582536c290af515fd15268481880499b1dadffcbc3bbf8e572969e21",
+      "quantized/scalar_083.pt": "72f344507739ff67f51869425678b3a2cf211bb6550aabe2a85a76dff4c65cf9",
+      "quantized/scalar_084.pt": "535abe70a8c041f10a4b11dd5dbf9693019e91f652592ef53c16ecb35c90954d",
+      "quantized/scalar_085.pt": "12bb7f1f6ef4a842052075a235c179fe8f39f1769ae79fd52f4132cb707b94d4",
+      "quantized/scalar_086.pt": "dfe197212c5df96f9db24f5c042ac06fd7cc5c312c7dae3d3ff3e9c38b69c047",
+      "quantized/scalar_087.pt": "20477308e4d42b6254729fdc776c19630efeeef9bd9fd171da61b92f02e7a279",
+      "quantized/scalar_088.pt": "b9d302c6cf3b6d945743c0a19f77cb3c2576353f5d623f7db6791cb62539d015",
+      "quantized/scalar_089.pt": "077a658eb3aaabe3e5bbbf0b7ae2be6a9928d3b82e7eae09978980cd83f1143d",
+      "quantized/scalar_090.pt": "32f3800310ca5e4ab86b2112d298b62e0ce9051398233c638c919e4862a950bb",
+      "quantized/scalar_091.pt": "737a84ae799f6f50d76a70780715e9999fefe15b43236b7c321dac85eee2afb2",
+      "quantized/scalar_092.pt": "544f9b89abb17570bd4be2633a1a5ffc5567e2296513716f7d1194fd8fb469f6",
+      "quantized/scalar_093.pt": "d941455aa040ec666366e0c90958cdf9bd5abfa6e02b480a29510e42aac378ea",
+      "quantized/scalar_094.pt": "87609ed09166da04d57039c20645aad7ae2f4cba89c8a227f5279a5295a3c203",
+      "quantized/scalar_095.pt": "0c4d6933faa35975698f0b01fe8622d50ac770861c6fb927ab4ca79cc82249bd",
+      "quantized/scalar_096.pt": "61ae8db9f313114d48e28efbbea16988c556633ff015e9f585e72f4d97ff0d44",
+      "quantized/scalar_097.pt": "df5feae73dad011ce1c4c9a6486ca6db697bdfa8fa894d10600ea8b851d2de32",
+      "quantized/scalar_098.pt": "f1a54ef95665673299e8dd8e9150fdc1eb24dc76f332672172fd9a1b9588409f",
+      "quantized/scalar_099.pt": "cb7a8b3f4dd914fab79f40fe12af7832f33365b7e068548e0d61a85a86b2e786",
+      "quantized/scalar_100.pt": "b9172b8199a255331cf8bb19d42277199de0cd5e28d357f4cea3ee8d8dd2cba4",
+      "quantized/scalar_101.pt": "390b9561f217b26f9341c6c94946a2924b7b21db1db071d11e1912ed5dce60ba",
+      "quantized/scalar_102.pt": "54aff77c7e4c5c355922a593783c50edcb87a704cfe93b26ea07509d1ef5dfb4",
+      "quantized/scalar_103.pt": "604bb97ce067024e85b0d0d36e69f1b364b9c0a0e59950ba699be23b89ea2ffa",
+      "quantized/scalar_104.pt": "d268cf861c6d9b0dcfecf5a5ce7bc90ccf896c2770882ff25e6b3ebd14a0de3f",
+      "quantized/scalar_105.pt": "60e194b29a918f25733fe81205127fe3fff9dad5e457948ae71f2d48f14ac25c",
+      "quantized/scalar_106.pt": "b601356f3eaade39aea1b66010b844737b6ae1456b751a4db19161dc8e1b7d23",
+      "allocation.csv": "f6986cce568e5954e5b3d773b707a50436d36b914dabc9a2f598e62e1b4a3a01",
+      "NVIDIA_OPEN_MODEL_LICENSE.txt": "5e434ef2817a53e71d0c65c409ee3db0c4d1333f4e49589ec4fd4cf9dd9f44b4",
+      "NOTICE.txt": "0880dd8ab2a77686dc5d95d08ed04c7a7ce152db7fbd837d6d413952f30aa9ed"
+    },
+    "workshop_model": {
+      "vlm": {
+        "path": "quantized/vlm.pt",
+        "sha256": "9faceae662b26f5d6ea92dd379d69d43b3c4941758f5619010dca8b4bcf6ee01"
+      },
+      "dit": {
+        "path": "quantized/dit.pt",
+        "sha256": "b8d327c04743231ac048d1455a5c37ae6672be579fedf561094a7453a92247f6"
+      },
+      "gptq": [
+        {
+          "layer": "backbone.model.model.visual.blocks.0.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_000.pt",
+          "sha256": "75c592bfdd31fa2ca21b4fc9e262d2859d23993e1611187954a90e0ec92b6ab4"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.16.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_001.pt",
+          "sha256": "04a5c2a1ee3b87fb0e742062ea10bef046ab5e3008949d2be98e9b2d6e8952f6"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.23.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_002.pt",
+          "sha256": "c658c3b70f61f1d9786c74cfd9ab22606b9e3e048e1530466b24080033d1c010"
+        },
+        {
+          "layer": "backbone.model.model.visual.deepstack_merger_list.0.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_003.pt",
+          "sha256": "189ce361a5f6fe4a976e522e8bd315c35117eaf1826e78ad038ae8ce242f7ae6"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.0.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_004.pt",
+          "sha256": "04b36b28baa1dc5cb94cde083f18ca5fd5d1f6a6732f91f62f4db864a0d97883"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.10.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_005.pt",
+          "sha256": "7728311fef28807da2fec362764c5d6a4d03535c768b3886bde83c6e7f978325"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.13.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_006.pt",
+          "sha256": "2aef467a2addfe2ac24f31dd2bab386374d77285a6903545abc3a73f51e7db14"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.16.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_007.pt",
+          "sha256": "b81feb71ab6af9715096320478b7152ad692755cf5491750986707367bbb8558"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.18.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_008.pt",
+          "sha256": "4a9d7b3150ab565f756530980890d49a2e37c3115b9c5d2de3de536e01b4a92e"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.20.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_009.pt",
+          "sha256": "0ba505792071d109e5271d080e690ff86d69fd028dc3806610bf718944cfd635"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.23.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_010.pt",
+          "sha256": "c7dc18eab203513b58f88811ce454c7c5ff75d7162a4ed624fbef69fa49fc539"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.4.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_011.pt",
+          "sha256": "cab424701f1ddee5ec3e6b53bbf1d41749bcde9e985fcbe6d7119231b347670d"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.7.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_012.pt",
+          "sha256": "b233ad952d7f54f9ab78b238ca120cd3e112e8eb32444bf8d081dc75561644dd"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.1.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_013.pt",
+          "sha256": "8d724157ceda0192232f911158c764f0367efd061721a16c3ccfcbdba66f0b19"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.17.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_014.pt",
+          "sha256": "a0b71c7f78bae3d814493972adcbfea8c1653cd9db11d83754541ccb8a7377db"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.3.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_015.pt",
+          "sha256": "e1df826e4f127309b81103aa4aa463d06941acfbcf484ba0d3caae1121feb135"
+        },
+        {
+          "layer": "backbone.model.model.visual.deepstack_merger_list.0.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_016.pt",
+          "sha256": "aab224198055c87e756997cd873741ac1ec3a2b1d952a1d93bf341927a10b297"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.0.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_017.pt",
+          "sha256": "311f53b383d47b1162fbd061f489fce8ffcdc6a5be58a2faa78bb0e2496be1f4"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.11.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_018.pt",
+          "sha256": "a7ed204c71e8d8bc279e0bc2592dbcb026e273bca9448bda7764f9ee4853822c"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.13.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_019.pt",
+          "sha256": "0d3560888b73ead6f2fa3e7fd016a7fec8bab5ac2dcc3e9ebe1af1b931c70a5f"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.16.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_020.pt",
+          "sha256": "9c45f785293f146cee6195128e51170f896094ebb7e8e9fb6db3ddf7e1180d63"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.19.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_021.pt",
+          "sha256": "011bb66c07247791dae601a9ea6aad15c6aabdfb56778e4f1a04711d9a8a1aa9"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.20.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_022.pt",
+          "sha256": "4b453dca9343f54c640446d18c7b8b6791699622bbc20b20ea6504613a43aa7f"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.23.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_023.pt",
+          "sha256": "fe980d6e351be97d94b9383bd56e902f8f066566b9ea2c998ed2a895da19b299"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.5.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_024.pt",
+          "sha256": "de8e120e85c10050473735345c0f215656bec0946b0d95fd11f7d9c15d4dae79"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.7.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_025.pt",
+          "sha256": "8018ac91f3f41ef9940c6aa847860e5802377d783c945885e99ca82fa56ab64c"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.10.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_026.pt",
+          "sha256": "2131cc26249dc6cfae7f44facbffdb06973031111b806942b7cdad31ca9d7f74"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.18.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_027.pt",
+          "sha256": "16070944395e63e8ff41843516e26894108f96289f9ac2754585213699055c78"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.4.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_028.pt",
+          "sha256": "995d00c44952691bcd500d9b952658253ba52ddc69e670e5377defa7b47e132d"
+        },
+        {
+          "layer": "backbone.model.model.visual.deepstack_merger_list.1.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_029.pt",
+          "sha256": "739c855c14188e0edbf1b5f27702aa03931d48ba05452deeb2be3371849fe15d"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.0.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_030.pt",
+          "sha256": "52aecc1edcb43128ac995be9a7bb449a745678cbcb9be3622da5e013c61b4088"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.11.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_031.pt",
+          "sha256": "10a267e6b301fc23604cba2593f76ce9f98e0242b9c71fbb90d04271168d9a82"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.14.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_032.pt",
+          "sha256": "54e97f70576be8d01728772e0479eb8a829fa8b4c52a388c93064a622e6baf55"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.16.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_033.pt",
+          "sha256": "6db40b5a468f6713826f427140cb9b59d510f87a31a6db2f0501acba7f2c21e4"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.19.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_034.pt",
+          "sha256": "15546ecb2732c80e5ba81471d1af94f7cfaceee53c28c0dda1a7ba3593074939"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.21.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_035.pt",
+          "sha256": "0e4342cd8d8730cf37a0a4a1b81ffae0fc168d04c80d27e9a88c2f3215e458a9"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.23.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_036.pt",
+          "sha256": "93f185e21096fcf933fcb73a66eb5689e79ada3fa9d6897986c25bc8387c4601"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.5.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_037.pt",
+          "sha256": "ad7aa9f3c1e7d1071fa8add7e16baafcd4242c2d29b2a5019be820063c032dcd"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.8.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_038.pt",
+          "sha256": "ec16285424cea06c10ecd4d51c88054cd3f4f91ebe37e33dbe44371063b6c0c3"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.11.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_039.pt",
+          "sha256": "a244e4eccd1f0ca3a28dd8b9c29ef2a1d06cf614bca9361f7bf1227c76811a02"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.19.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_040.pt",
+          "sha256": "803f6dd2a7e65f0b1cde7b86315a1967ef56a1fe5e02ab9a7e4b36a049d85bf2"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.5.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_041.pt",
+          "sha256": "cb8f3643fc90263d1d23c762e35a589014c900bb1251e095a2d1f8568df3eab3"
+        },
+        {
+          "layer": "backbone.model.model.visual.deepstack_merger_list.1.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_042.pt",
+          "sha256": "a61641e8a29ed3e1b09a3dec03e692842b8f370fd541ba25ebbb81aa4028015d"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.1.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_043.pt",
+          "sha256": "e3cb9b088e6bde9ae7f86e38359ec2bab0fce5e1d59d8001517240ceee819054"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.11.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_044.pt",
+          "sha256": "0e527eeb4d23da1761e2bfeab31fa410e9d138ce27c90ee7bc49fd8e1b617510"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.14.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_045.pt",
+          "sha256": "23ae0292df2d65d0f1b5ed86eb1a5abc0d85ba7b86a3abcfd2503f330db55840"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.17.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_046.pt",
+          "sha256": "7dc68923e572096d0d7cf5ec9c5d3226bd88827bce642f29ff97aadea3f85764"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.19.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_047.pt",
+          "sha256": "31000bda0a22d2c1d42cbee28a63e38b3c1722861618c11a251a99b219616d8d"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.21.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_048.pt",
+          "sha256": "92925dc9f5c208eeb52e17d0697e70dc4fc22e544b4df0aebf79e698651f83ed"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.3.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_049.pt",
+          "sha256": "3d5cf9e6cb06f5e1760262dff21404542b85b4106d902dd9ae873071cde6c3d7"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.5.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_050.pt",
+          "sha256": "077846ce0d00fa7ca51761e16697280b55c6d12d4c3b9d6837e1763b157fce02"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.8.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_051.pt",
+          "sha256": "491dbd9ffc7409aa37fd16d0ec2b6effb3fa260815d8bd07bcd75cf43c4f80f0"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.12.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_052.pt",
+          "sha256": "5ceead01a9f81a9f432f0e67ebb3cce08f80b53e6e69dd7edd8007776b1a7c7d"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.2.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_053.pt",
+          "sha256": "459b858b947897d60358e30f1003239732f028f186ade211b1c5506910c87140"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.6.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_054.pt",
+          "sha256": "e796679ccbaf0ca1431981c40e50e9af85070386f5794f589397501f0a1dc0f3"
+        },
+        {
+          "layer": "backbone.model.model.visual.deepstack_merger_list.2.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_055.pt",
+          "sha256": "96cb5cb30f420c776824f7d2fb03624dcc330fcf36bf7853773aec1c912a594b"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.1.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_056.pt",
+          "sha256": "e5aa3cebb748f81b4351e73ace003b9e72e21d9f658b98a3bbf5b2269152a46f"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.12.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_057.pt",
+          "sha256": "1ad288213209ae5462ed6f559eb8eb1308a151f1ced813910ada01a0c3f5b83d"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.14.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_058.pt",
+          "sha256": "ad0d8f1d050604620ff563fdba4919eaad3797cc5969b060af5e3556278eba16"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.17.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_059.pt",
+          "sha256": "d45e5e42b62426ad68b911cc0f301c70d72191bddd62a1b6ba262ef2ccb9092c"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.2.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_060.pt",
+          "sha256": "3c466e2ec492028ee5fea132c011935b55e678e4d121ead1d8f048aa37387c0d"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.21.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_061.pt",
+          "sha256": "0204d4169088d94dd5b65e311f93cc3f16ba7fc7bae58aff31b507a3e336a9d2"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.3.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_062.pt",
+          "sha256": "e10e94ef429776639fd698a5b124d2606c8310e81897c0e2dd8649f854a3a768"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.6.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_063.pt",
+          "sha256": "086821f239da26a5dc53436f7489bfc0bb38dd555f0b2fb3a19508afb7a0780b"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.8.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_064.pt",
+          "sha256": "45d0b08b857bc15bcc42e8956de2fcdd27daff955f4cf927471c0120c230e166"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.13.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_065.pt",
+          "sha256": "9af3724233efcead4c6e1c032c80c754db5bf1874dea17d7424dab23fda561c3"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.20.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_066.pt",
+          "sha256": "6b19de10db68ed0c5940fa595c4c5633552aefa8e91e2ec83528520128623d3f"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.7.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_067.pt",
+          "sha256": "e9c174af2733708ad7d8212469f0478ee202b19d248174ce06c21c89f878a2c6"
+        },
+        {
+          "layer": "backbone.model.model.visual.deepstack_merger_list.2.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_068.pt",
+          "sha256": "be135ad4ba15d492024cd1f60079bc70cc3a2c528b8e159a9ec3d1d998803448"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.1.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_069.pt",
+          "sha256": "62f6301ec7dd39b12f679a5696c950f08517cc094d23b95641c3099b77e48fb1"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.12.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_070.pt",
+          "sha256": "086449ba11e9f3e8e32f033204627bf372a2cff73685b01cdcf99738ad3b3561"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.15.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_071.pt",
+          "sha256": "1c35782ac2ec9f9aee1af641df45d0337678c58b3dc342dd74fe9203f1a1507b"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.17.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_072.pt",
+          "sha256": "614443a68f51bfcb16e08a7f7601aca27a8e33af3564459bf86c0883b33e7cce"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.2.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_073.pt",
+          "sha256": "79346ba3f5bb736fd15c8b508a5e73fcf1677a6fd60f3054c08ae375018dd2d3"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.22.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_074.pt",
+          "sha256": "52ae707de59579f71f7cdde68200c7b430783e0a9bd06d976470ef3c6572c23a"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.3.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_075.pt",
+          "sha256": "9d3f2756d4a70f2a136de027d06ada3f04b0ad92e8706c79dfe8f963ffb12466"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.6.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_076.pt",
+          "sha256": "e18e0c383ebf53821eb6263ede2700582a27a7f218a198cfb2e36e09fc421d79"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.9.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_077.pt",
+          "sha256": "aef05d68896c1f9271583379239287b9287f2a49173b882313423ffa3b602da3"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.14.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_078.pt",
+          "sha256": "ea2a424a718e737356b92755a4053e87e697cd5de0d8d12e7c729986a532cc5b"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.21.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_079.pt",
+          "sha256": "fe9694a56caa14f08d8c73c6b7b42ee9951e0f5d9bd78c578da23a8cd0e0e04c"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.8.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_080.pt",
+          "sha256": "79f8ca291c795bb475789735ab0e1b0165b5f6968e34797a17022d394461c532"
+        },
+        {
+          "layer": "backbone.model.model.visual.merger.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_081.pt",
+          "sha256": "f18f26aedf67b301d74467adba3a3ae100528a067ddd0ef91af2625a90bf20ac"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.10.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_082.pt",
+          "sha256": "8c57035d582536c290af515fd15268481880499b1dadffcbc3bbf8e572969e21"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.12.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_083.pt",
+          "sha256": "72f344507739ff67f51869425678b3a2cf211bb6550aabe2a85a76dff4c65cf9"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.15.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_084.pt",
+          "sha256": "535abe70a8c041f10a4b11dd5dbf9693019e91f652592ef53c16ecb35c90954d"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.18.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_085.pt",
+          "sha256": "12bb7f1f6ef4a842052075a235c179fe8f39f1769ae79fd52f4132cb707b94d4"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.2.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_086.pt",
+          "sha256": "dfe197212c5df96f9db24f5c042ac06fd7cc5c312c7dae3d3ff3e9c38b69c047"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.22.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_087.pt",
+          "sha256": "20477308e4d42b6254729fdc776c19630efeeef9bd9fd171da61b92f02e7a279"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.4.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_088.pt",
+          "sha256": "b9d302c6cf3b6d945743c0a19f77cb3c2576353f5d623f7db6791cb62539d015"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.6.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_089.pt",
+          "sha256": "077a658eb3aaabe3e5bbbf0b7ae2be6a9928d3b82e7eae09978980cd83f1143d"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.9.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_090.pt",
+          "sha256": "32f3800310ca5e4ab86b2112d298b62e0ce9051398233c638c919e4862a950bb"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.15.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_091.pt",
+          "sha256": "737a84ae799f6f50d76a70780715e9999fefe15b43236b7c321dac85eee2afb2"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.22.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_092.pt",
+          "sha256": "544f9b89abb17570bd4be2633a1a5ffc5567e2296513716f7d1194fd8fb469f6"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.9.mlp.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_093.pt",
+          "sha256": "d941455aa040ec666366e0c90958cdf9bd5abfa6e02b480a29510e42aac378ea"
+        },
+        {
+          "layer": "backbone.model.model.visual.merger.linear_fc2",
+          "bits": 4,
+          "path": "quantized/scalar_094.pt",
+          "sha256": "87609ed09166da04d57039c20645aad7ae2f4cba89c8a227f5279a5295a3c203"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.10.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_095.pt",
+          "sha256": "0c4d6933faa35975698f0b01fe8622d50ac770861c6fb927ab4ca79cc82249bd"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.13.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_096.pt",
+          "sha256": "61ae8db9f313114d48e28efbbea16988c556633ff015e9f585e72f4d97ff0d44"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.15.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_097.pt",
+          "sha256": "df5feae73dad011ce1c4c9a6486ca6db697bdfa8fa894d10600ea8b851d2de32"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.18.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_098.pt",
+          "sha256": "f1a54ef95665673299e8dd8e9150fdc1eb24dc76f332672172fd9a1b9588409f"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.20.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_099.pt",
+          "sha256": "cb7a8b3f4dd914fab79f40fe12af7832f33365b7e068548e0d61a85a86b2e786"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.22.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_100.pt",
+          "sha256": "b9172b8199a255331cf8bb19d42277199de0cd5e28d357f4cea3ee8d8dd2cba4"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.4.attn.qkv",
+          "bits": 4,
+          "path": "quantized/scalar_101.pt",
+          "sha256": "390b9561f217b26f9341c6c94946a2924b7b21db1db071d11e1912ed5dce60ba"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.7.attn.proj",
+          "bits": 4,
+          "path": "quantized/scalar_102.pt",
+          "sha256": "54aff77c7e4c5c355922a593783c50edcb87a704cfe93b26ea07509d1ef5dfb4"
+        },
+        {
+          "layer": "backbone.model.model.visual.blocks.9.mlp.linear_fc1",
+          "bits": 4,
+          "path": "quantized/scalar_103.pt",
+          "sha256": "604bb97ce067024e85b0d0d36e69f1b364b9c0a0e59950ba699be23b89ea2ffa"
+        },
+        {
+          "layer": "action_head.model.proj_out_2",
+          "bits": 3,
+          "path": "quantized/scalar_104.pt",
+          "sha256": "d268cf861c6d9b0dcfecf5a5ce7bc90ccf896c2770882ff25e6b3ebd14a0de3f"
+        },
+        {
+          "layer": "action_head.model.transformer_blocks.10.attn1.to_k",
+          "bits": 3,
+          "path": "quantized/scalar_105.pt",
+          "sha256": "60e194b29a918f25733fe81205127fe3fff9dad5e457948ae71f2d48f14ac25c"
+        },
+        {
+          "layer": "backbone.model.model.language_model.layers.2.mlp.down_proj",
+          "bits": 4,
+          "path": "quantized/scalar_106.pt",
+          "sha256": "b601356f3eaade39aea1b66010b844737b6ae1456b751a4db19161dc8e1b7d23"
+        }
+      ],
+      "expected_sacq_count": 335,
+      "expected_gptq_count": 107
+    }
+  },
+  "archive": {
+    "url": "https://github.com/haesunglee116/SACQ/releases/download/simpler-google-v1/sacq_simpler_google_w2.tar.gz",
+    "sha256": "9f60ee6f6a6514a9c575c385ac102ce7522ae816238fd3fe5961c6c4ff31e0dc",
+    "bytes": 965817327
+  },
+  "archive_files": {
+    "request.msgpack": "50dca5289fa37a34313ca6ed064f80a80cdf4f11c4869e23bddeec295f723528",
+    "quantized/vlm.pt": "9faceae662b26f5d6ea92dd379d69d43b3c4941758f5619010dca8b4bcf6ee01",
+    "quantized/dit.pt": "b8d327c04743231ac048d1455a5c37ae6672be579fedf561094a7453a92247f6",
+    "quantized/scalar_000.pt": "75c592bfdd31fa2ca21b4fc9e262d2859d23993e1611187954a90e0ec92b6ab4",
+    "quantized/scalar_001.pt": "04a5c2a1ee3b87fb0e742062ea10bef046ab5e3008949d2be98e9b2d6e8952f6",
+    "quantized/scalar_002.pt": "c658c3b70f61f1d9786c74cfd9ab22606b9e3e048e1530466b24080033d1c010",
+    "quantized/scalar_003.pt": "189ce361a5f6fe4a976e522e8bd315c35117eaf1826e78ad038ae8ce242f7ae6",
+    "quantized/scalar_004.pt": "04b36b28baa1dc5cb94cde083f18ca5fd5d1f6a6732f91f62f4db864a0d97883",
+    "quantized/scalar_005.pt": "7728311fef28807da2fec362764c5d6a4d03535c768b3886bde83c6e7f978325",
+    "quantized/scalar_006.pt": "2aef467a2addfe2ac24f31dd2bab386374d77285a6903545abc3a73f51e7db14",
+    "quantized/scalar_007.pt": "b81feb71ab6af9715096320478b7152ad692755cf5491750986707367bbb8558",
+    "quantized/scalar_008.pt": "4a9d7b3150ab565f756530980890d49a2e37c3115b9c5d2de3de536e01b4a92e",
+    "quantized/scalar_009.pt": "0ba505792071d109e5271d080e690ff86d69fd028dc3806610bf718944cfd635",
+    "quantized/scalar_010.pt": "c7dc18eab203513b58f88811ce454c7c5ff75d7162a4ed624fbef69fa49fc539",
+    "quantized/scalar_011.pt": "cab424701f1ddee5ec3e6b53bbf1d41749bcde9e985fcbe6d7119231b347670d",
+    "quantized/scalar_012.pt": "b233ad952d7f54f9ab78b238ca120cd3e112e8eb32444bf8d081dc75561644dd",
+    "quantized/scalar_013.pt": "8d724157ceda0192232f911158c764f0367efd061721a16c3ccfcbdba66f0b19",
+    "quantized/scalar_014.pt": "a0b71c7f78bae3d814493972adcbfea8c1653cd9db11d83754541ccb8a7377db",
+    "quantized/scalar_015.pt": "e1df826e4f127309b81103aa4aa463d06941acfbcf484ba0d3caae1121feb135",
+    "quantized/scalar_016.pt": "aab224198055c87e756997cd873741ac1ec3a2b1d952a1d93bf341927a10b297",
+    "quantized/scalar_017.pt": "311f53b383d47b1162fbd061f489fce8ffcdc6a5be58a2faa78bb0e2496be1f4",
+    "quantized/scalar_018.pt": "a7ed204c71e8d8bc279e0bc2592dbcb026e273bca9448bda7764f9ee4853822c",
+    "quantized/scalar_019.pt": "0d3560888b73ead6f2fa3e7fd016a7fec8bab5ac2dcc3e9ebe1af1b931c70a5f",
+    "quantized/scalar_020.pt": "9c45f785293f146cee6195128e51170f896094ebb7e8e9fb6db3ddf7e1180d63",
+    "quantized/scalar_021.pt": "011bb66c07247791dae601a9ea6aad15c6aabdfb56778e4f1a04711d9a8a1aa9",
+    "quantized/scalar_022.pt": "4b453dca9343f54c640446d18c7b8b6791699622bbc20b20ea6504613a43aa7f",
+    "quantized/scalar_023.pt": "fe980d6e351be97d94b9383bd56e902f8f066566b9ea2c998ed2a895da19b299",
+    "quantized/scalar_024.pt": "de8e120e85c10050473735345c0f215656bec0946b0d95fd11f7d9c15d4dae79",
+    "quantized/scalar_025.pt": "8018ac91f3f41ef9940c6aa847860e5802377d783c945885e99ca82fa56ab64c",
+    "quantized/scalar_026.pt": "2131cc26249dc6cfae7f44facbffdb06973031111b806942b7cdad31ca9d7f74",
+    "quantized/scalar_027.pt": "16070944395e63e8ff41843516e26894108f96289f9ac2754585213699055c78",
+    "quantized/scalar_028.pt": "995d00c44952691bcd500d9b952658253ba52ddc69e670e5377defa7b47e132d",
+    "quantized/scalar_029.pt": "739c855c14188e0edbf1b5f27702aa03931d48ba05452deeb2be3371849fe15d",
+    "quantized/scalar_030.pt": "52aecc1edcb43128ac995be9a7bb449a745678cbcb9be3622da5e013c61b4088",
+    "quantized/scalar_031.pt": "10a267e6b301fc23604cba2593f76ce9f98e0242b9c71fbb90d04271168d9a82",
+    "quantized/scalar_032.pt": "54e97f70576be8d01728772e0479eb8a829fa8b4c52a388c93064a622e6baf55",
+    "quantized/scalar_033.pt": "6db40b5a468f6713826f427140cb9b59d510f87a31a6db2f0501acba7f2c21e4",
+    "quantized/scalar_034.pt": "15546ecb2732c80e5ba81471d1af94f7cfaceee53c28c0dda1a7ba3593074939",
+    "quantized/scalar_035.pt": "0e4342cd8d8730cf37a0a4a1b81ffae0fc168d04c80d27e9a88c2f3215e458a9",
+    "quantized/scalar_036.pt": "93f185e21096fcf933fcb73a66eb5689e79ada3fa9d6897986c25bc8387c4601",
+    "quantized/scalar_037.pt": "ad7aa9f3c1e7d1071fa8add7e16baafcd4242c2d29b2a5019be820063c032dcd",
+    "quantized/scalar_038.pt": "ec16285424cea06c10ecd4d51c88054cd3f4f91ebe37e33dbe44371063b6c0c3",
+    "quantized/scalar_039.pt": "a244e4eccd1f0ca3a28dd8b9c29ef2a1d06cf614bca9361f7bf1227c76811a02",
+    "quantized/scalar_040.pt": "803f6dd2a7e65f0b1cde7b86315a1967ef56a1fe5e02ab9a7e4b36a049d85bf2",
+    "quantized/scalar_041.pt": "cb8f3643fc90263d1d23c762e35a589014c900bb1251e095a2d1f8568df3eab3",
+    "quantized/scalar_042.pt": "a61641e8a29ed3e1b09a3dec03e692842b8f370fd541ba25ebbb81aa4028015d",
+    "quantized/scalar_043.pt": "e3cb9b088e6bde9ae7f86e38359ec2bab0fce5e1d59d8001517240ceee819054",
+    "quantized/scalar_044.pt": "0e527eeb4d23da1761e2bfeab31fa410e9d138ce27c90ee7bc49fd8e1b617510",
+    "quantized/scalar_045.pt": "23ae0292df2d65d0f1b5ed86eb1a5abc0d85ba7b86a3abcfd2503f330db55840",
+    "quantized/scalar_046.pt": "7dc68923e572096d0d7cf5ec9c5d3226bd88827bce642f29ff97aadea3f85764",
+    "quantized/scalar_047.pt": "31000bda0a22d2c1d42cbee28a63e38b3c1722861618c11a251a99b219616d8d",
+    "quantized/scalar_048.pt": "92925dc9f5c208eeb52e17d0697e70dc4fc22e544b4df0aebf79e698651f83ed",
+    "quantized/scalar_049.pt": "3d5cf9e6cb06f5e1760262dff21404542b85b4106d902dd9ae873071cde6c3d7",
+    "quantized/scalar_050.pt": "077846ce0d00fa7ca51761e16697280b55c6d12d4c3b9d6837e1763b157fce02",
+    "quantized/scalar_051.pt": "491dbd9ffc7409aa37fd16d0ec2b6effb3fa260815d8bd07bcd75cf43c4f80f0",
+    "quantized/scalar_052.pt": "5ceead01a9f81a9f432f0e67ebb3cce08f80b53e6e69dd7edd8007776b1a7c7d",
+    "quantized/scalar_053.pt": "459b858b947897d60358e30f1003239732f028f186ade211b1c5506910c87140",
+    "quantized/scalar_054.pt": "e796679ccbaf0ca1431981c40e50e9af85070386f5794f589397501f0a1dc0f3",
+    "quantized/scalar_055.pt": "96cb5cb30f420c776824f7d2fb03624dcc330fcf36bf7853773aec1c912a594b",
+    "quantized/scalar_056.pt": "e5aa3cebb748f81b4351e73ace003b9e72e21d9f658b98a3bbf5b2269152a46f",
+    "quantized/scalar_057.pt": "1ad288213209ae5462ed6f559eb8eb1308a151f1ced813910ada01a0c3f5b83d",
+    "quantized/scalar_058.pt": "ad0d8f1d050604620ff563fdba4919eaad3797cc5969b060af5e3556278eba16",
+    "quantized/scalar_059.pt": "d45e5e42b62426ad68b911cc0f301c70d72191bddd62a1b6ba262ef2ccb9092c",
+    "quantized/scalar_060.pt": "3c466e2ec492028ee5fea132c011935b55e678e4d121ead1d8f048aa37387c0d",
+    "quantized/scalar_061.pt": "0204d4169088d94dd5b65e311f93cc3f16ba7fc7bae58aff31b507a3e336a9d2",
+    "quantized/scalar_062.pt": "e10e94ef429776639fd698a5b124d2606c8310e81897c0e2dd8649f854a3a768",
+    "quantized/scalar_063.pt": "086821f239da26a5dc53436f7489bfc0bb38dd555f0b2fb3a19508afb7a0780b",
+    "quantized/scalar_064.pt": "45d0b08b857bc15bcc42e8956de2fcdd27daff955f4cf927471c0120c230e166",
+    "quantized/scalar_065.pt": "9af3724233efcead4c6e1c032c80c754db5bf1874dea17d7424dab23fda561c3",
+    "quantized/scalar_066.pt": "6b19de10db68ed0c5940fa595c4c5633552aefa8e91e2ec83528520128623d3f",
+    "quantized/scalar_067.pt": "e9c174af2733708ad7d8212469f0478ee202b19d248174ce06c21c89f878a2c6",
+    "quantized/scalar_068.pt": "be135ad4ba15d492024cd1f60079bc70cc3a2c528b8e159a9ec3d1d998803448",
+    "quantized/scalar_069.pt": "62f6301ec7dd39b12f679a5696c950f08517cc094d23b95641c3099b77e48fb1",
+    "quantized/scalar_070.pt": "086449ba11e9f3e8e32f033204627bf372a2cff73685b01cdcf99738ad3b3561",
+    "quantized/scalar_071.pt": "1c35782ac2ec9f9aee1af641df45d0337678c58b3dc342dd74fe9203f1a1507b",
+    "quantized/scalar_072.pt": "614443a68f51bfcb16e08a7f7601aca27a8e33af3564459bf86c0883b33e7cce",
+    "quantized/scalar_073.pt": "79346ba3f5bb736fd15c8b508a5e73fcf1677a6fd60f3054c08ae375018dd2d3",
+    "quantized/scalar_074.pt": "52ae707de59579f71f7cdde68200c7b430783e0a9bd06d976470ef3c6572c23a",
+    "quantized/scalar_075.pt": "9d3f2756d4a70f2a136de027d06ada3f04b0ad92e8706c79dfe8f963ffb12466",
+    "quantized/scalar_076.pt": "e18e0c383ebf53821eb6263ede2700582a27a7f218a198cfb2e36e09fc421d79",
+    "quantized/scalar_077.pt": "aef05d68896c1f9271583379239287b9287f2a49173b882313423ffa3b602da3",
+    "quantized/scalar_078.pt": "ea2a424a718e737356b92755a4053e87e697cd5de0d8d12e7c729986a532cc5b",
+    "quantized/scalar_079.pt": "fe9694a56caa14f08d8c73c6b7b42ee9951e0f5d9bd78c578da23a8cd0e0e04c",
+    "quantized/scalar_080.pt": "79f8ca291c795bb475789735ab0e1b0165b5f6968e34797a17022d394461c532",
+    "quantized/scalar_081.pt": "f18f26aedf67b301d74467adba3a3ae100528a067ddd0ef91af2625a90bf20ac",
+    "quantized/scalar_082.pt": "8c57035d582536c290af515fd15268481880499b1dadffcbc3bbf8e572969e21",
+    "quantized/scalar_083.pt": "72f344507739ff67f51869425678b3a2cf211bb6550aabe2a85a76dff4c65cf9",
+    "quantized/scalar_084.pt": "535abe70a8c041f10a4b11dd5dbf9693019e91f652592ef53c16ecb35c90954d",
+    "quantized/scalar_085.pt": "12bb7f1f6ef4a842052075a235c179fe8f39f1769ae79fd52f4132cb707b94d4",
+    "quantized/scalar_086.pt": "dfe197212c5df96f9db24f5c042ac06fd7cc5c312c7dae3d3ff3e9c38b69c047",
+    "quantized/scalar_087.pt": "20477308e4d42b6254729fdc776c19630efeeef9bd9fd171da61b92f02e7a279",
+    "quantized/scalar_088.pt": "b9d302c6cf3b6d945743c0a19f77cb3c2576353f5d623f7db6791cb62539d015",
+    "quantized/scalar_089.pt": "077a658eb3aaabe3e5bbbf0b7ae2be6a9928d3b82e7eae09978980cd83f1143d",
+    "quantized/scalar_090.pt": "32f3800310ca5e4ab86b2112d298b62e0ce9051398233c638c919e4862a950bb",
+    "quantized/scalar_091.pt": "737a84ae799f6f50d76a70780715e9999fefe15b43236b7c321dac85eee2afb2",
+    "quantized/scalar_092.pt": "544f9b89abb17570bd4be2633a1a5ffc5567e2296513716f7d1194fd8fb469f6",
+    "quantized/scalar_093.pt": "d941455aa040ec666366e0c90958cdf9bd5abfa6e02b480a29510e42aac378ea",
+    "quantized/scalar_094.pt": "87609ed09166da04d57039c20645aad7ae2f4cba89c8a227f5279a5295a3c203",
+    "quantized/scalar_095.pt": "0c4d6933faa35975698f0b01fe8622d50ac770861c6fb927ab4ca79cc82249bd",
+    "quantized/scalar_096.pt": "61ae8db9f313114d48e28efbbea16988c556633ff015e9f585e72f4d97ff0d44",
+    "quantized/scalar_097.pt": "df5feae73dad011ce1c4c9a6486ca6db697bdfa8fa894d10600ea8b851d2de32",
+    "quantized/scalar_098.pt": "f1a54ef95665673299e8dd8e9150fdc1eb24dc76f332672172fd9a1b9588409f",
+    "quantized/scalar_099.pt": "cb7a8b3f4dd914fab79f40fe12af7832f33365b7e068548e0d61a85a86b2e786",
+    "quantized/scalar_100.pt": "b9172b8199a255331cf8bb19d42277199de0cd5e28d357f4cea3ee8d8dd2cba4",
+    "quantized/scalar_101.pt": "390b9561f217b26f9341c6c94946a2924b7b21db1db071d11e1912ed5dce60ba",
+    "quantized/scalar_102.pt": "54aff77c7e4c5c355922a593783c50edcb87a704cfe93b26ea07509d1ef5dfb4",
+    "quantized/scalar_103.pt": "604bb97ce067024e85b0d0d36e69f1b364b9c0a0e59950ba699be23b89ea2ffa",
+    "quantized/scalar_104.pt": "d268cf861c6d9b0dcfecf5a5ce7bc90ccf896c2770882ff25e6b3ebd14a0de3f",
+    "quantized/scalar_105.pt": "60e194b29a918f25733fe81205127fe3fff9dad5e457948ae71f2d48f14ac25c",
+    "quantized/scalar_106.pt": "b601356f3eaade39aea1b66010b844737b6ae1456b751a4db19161dc8e1b7d23",
+    "allocation.csv": "f6986cce568e5954e5b3d773b707a50436d36b914dabc9a2f598e62e1b4a3a01",
+    "NVIDIA_OPEN_MODEL_LICENSE.txt": "5e434ef2817a53e71d0c65c409ee3db0c4d1333f4e49589ec4fd4cf9dd9f44b4",
+    "NOTICE.txt": "0880dd8ab2a77686dc5d95d08ed04c7a7ce152db7fbd837d6d413952f30aa9ed"
+  },
+  "upstream": [
+    {
+      "kind": "processor",
+      "target": "processor/model.safetensors",
+      "repo_id": "nvidia/Cosmos-Reason2-2B",
+      "revision": "9ce19a195e423419c349abfc86fd07178b230561",
+      "filename": "model.safetensors"
+    },
+    {
+      "kind": "processor",
+      "target": "processor/tokenizer_config.json",
+      "repo_id": "nvidia/Cosmos-Reason2-2B",
+      "revision": "9ce19a195e423419c349abfc86fd07178b230561",
+      "filename": "tokenizer_config.json"
+    },
+    {
+      "kind": "processor",
+      "target": "processor/video_preprocessor_config.json",
+      "repo_id": "nvidia/Cosmos-Reason2-2B",
+      "revision": "9ce19a195e423419c349abfc86fd07178b230561",
+      "filename": "video_preprocessor_config.json"
+    },
+    {
+      "kind": "processor",
+      "target": "processor/config.json",
+      "repo_id": "nvidia/Cosmos-Reason2-2B",
+      "revision": "9ce19a195e423419c349abfc86fd07178b230561",
+      "filename": "config.json"
+    },
+    {
+      "kind": "processor",
+      "target": "processor/merges.txt",
+      "repo_id": "nvidia/Cosmos-Reason2-2B",
+      "revision": "9ce19a195e423419c349abfc86fd07178b230561",
+      "filename": "merges.txt"
+    },
+    {
+      "kind": "processor",
+      "target": "processor/generation_config.json",
+      "repo_id": "nvidia/Cosmos-Reason2-2B",
+      "revision": "9ce19a195e423419c349abfc86fd07178b230561",
+      "filename": "generation_config.json"
+    },
+    {
+      "kind": "processor",
+      "target": "processor/preprocessor_config.json",
+      "repo_id": "nvidia/Cosmos-Reason2-2B",
+      "revision": "9ce19a195e423419c349abfc86fd07178b230561",
+      "filename": "preprocessor_config.json"
+    },
+    {
+      "kind": "processor",
+      "target": "processor/chat_template.json",
+      "repo_id": "nvidia/Cosmos-Reason2-2B",
+      "revision": "9ce19a195e423419c349abfc86fd07178b230561",
+      "filename": "chat_template.json"
+    },
+    {
+      "kind": "processor",
+      "target": "processor/tokenizer.json",
+      "repo_id": "nvidia/Cosmos-Reason2-2B",
+      "revision": "9ce19a195e423419c349abfc86fd07178b230561",
+      "filename": "tokenizer.json"
+    },
+    {
+      "kind": "processor",
+      "target": "processor/vocab.json",
+      "repo_id": "nvidia/Cosmos-Reason2-2B",
+      "revision": "9ce19a195e423419c349abfc86fd07178b230561",
+      "filename": "vocab.json"
+    },
+    {
+      "kind": "model",
+      "target": "model/config.json",
+      "repo_id": "nvidia/GR00T-N1.7-SimplerEnv-Fractal",
+      "revision": "265afd7f9eec13a367db8ebf3be6905f9890c66b",
+      "filename": "config.json"
+    },
+    {
+      "kind": "model",
+      "target": "model/embodiment_id.json",
+      "repo_id": "nvidia/GR00T-N1.7-SimplerEnv-Fractal",
+      "revision": "265afd7f9eec13a367db8ebf3be6905f9890c66b",
+      "filename": "embodiment_id.json"
+    },
+    {
+      "kind": "model",
+      "target": "model/model-00001-of-00002.safetensors",
+      "repo_id": "nvidia/GR00T-N1.7-SimplerEnv-Fractal",
+      "revision": "265afd7f9eec13a367db8ebf3be6905f9890c66b",
+      "filename": "model-00001-of-00002.safetensors"
+    },
+    {
+      "kind": "model",
+      "target": "model/model-00002-of-00002.safetensors",
+      "repo_id": "nvidia/GR00T-N1.7-SimplerEnv-Fractal",
+      "revision": "265afd7f9eec13a367db8ebf3be6905f9890c66b",
+      "filename": "model-00002-of-00002.safetensors"
+    },
+    {
+      "kind": "model",
+      "target": "model/model.safetensors.index.json",
+      "repo_id": "nvidia/GR00T-N1.7-SimplerEnv-Fractal",
+      "revision": "265afd7f9eec13a367db8ebf3be6905f9890c66b",
+      "filename": "model.safetensors.index.json"
+    },
+    {
+      "kind": "model",
+      "target": "model/processor_config.json",
+      "repo_id": "nvidia/GR00T-N1.7-SimplerEnv-Fractal",
+      "revision": "265afd7f9eec13a367db8ebf3be6905f9890c66b",
+      "filename": "processor_config.json"
+    },
+    {
+      "kind": "model",
+      "target": "model/statistics.json",
+      "repo_id": "nvidia/GR00T-N1.7-SimplerEnv-Fractal",
+      "revision": "265afd7f9eec13a367db8ebf3be6905f9890c66b",
+      "filename": "statistics.json"
+    }
+  ]
+}

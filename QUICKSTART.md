@@ -60,6 +60,18 @@ obs = read_request((bundle / "request.msgpack").read_bytes())["observation"]
 actions = policy.get_action(obs)
 ```
 
+## Run a SimplER Google policy
+
+Use the same GR00T environment. Choose `--bits 1.5` or `--bits 2`. Both models use BF16 activations and take a Google Robot observation.
+
+```bash
+bundle="$work/inputs/simpler-google-w2"
+python -m gr00t_simpler.download_inference --bits 2 --output "$bundle"
+python -m gr00t_simpler.inference --bundle "$bundle" --workspace "$work/workspace" --output "$work/google-action"
+```
+
+To use your own observation, pass `--request path/to/request.msgpack`. The [calibration archive](https://github.com/haesunglee116/SACQ/releases/download/simpler-google-v1/simpler_google_calibration.tar.gz) contains the 512 training requests, 128 validation requests and the 64 requests used for fitting and allocation. Its manifest maps each split to the observation files.
+
 ## Quantize your GR00T checkpoint
 
 Use a GR00T N1.7 BF16 checkpoint for LIBERO Panda. Download the four calibration suites once, then reuse the public 2-bit allocation to fit and calibrate your checkpoint. The indices below are example positions in each training split. The Cosmos processor downloads on demand, or supply a local copy with `--processor PATH`.
