@@ -55,26 +55,6 @@
     "export_sha256": "dc9897c03fedff283a27606b718277a5ea871a78f129ccdd495c433e22193616"
   },
   {
-    "file": "libero_pro_eval/claude_packed_runtime_2026_08_31/deepstack_capture_safe_2026_08_31.py",
-    "original_sha256": "b61bcd3036a2071bd6a98b1b37f6c929cb5f9da50380b497a7c3b52d77976dff",
-    "export_sha256": "b5507a930072fe84defdb36953da42e6f9ab6b27cd0e519aceaa6baa9d99348e"
-  },
-  {
-    "file": "libero_pro_eval/claude_packed_runtime_2026_08_31/fa_capture_safe_2026_08_31.py",
-    "original_sha256": "0dce75937e4ace696e240657098cc2ae971ebe1bb3fe64b7d170192b5c474947",
-    "export_sha256": "037c48815d557552fd14d569162518fd0f359f530ac566692c4d56dc8e012444"
-  },
-  {
-    "file": "libero_pro_eval/claude_packed_runtime_2026_08_31/graph_wrap_2026_08_31.py",
-    "original_sha256": "3c17badcf6483c2a5b28e05879961623b229287f1b79d4fd6eab73f4f7dfbe46",
-    "export_sha256": "4b71a19d54109ab02781997930893d3c13b347bd016cbd1549ae99c145a92a45"
-  },
-  {
-    "file": "libero_pro_eval/claude_packed_runtime_2026_08_31/hf_capture_safe_2026_08_31.py",
-    "original_sha256": "c4cd5be8d8b44bc68224ac6e446289bcd1fe6dc463197c48c4e7bcb509c8cbd6",
-    "export_sha256": "107a28cc4ccce83d365ce3f45804d1f1b069b7e5eb67f3d82832cd47a92647df"
-  },
-  {
     "file": "libero_pro_eval/claude_packed_runtime_2026_08_31/hqq_fused_dequant_2026_08_31.py",
     "original_sha256": "f6153c57019d54f31d469fad15d02fdaa038f39762c948538e9215dc7d23acc4",
     "export_sha256": "785b87f0d37691c599e5a52e36f11ebbb6773d48189299c7403b3573c79d99b0"
@@ -147,7 +127,7 @@
   {
     "file": "libero_pro_eval/inference_acceleration_2026_10_11/a8_self_qkv_fusion_runtime_r3.py",
     "original_sha256": "9488fb9f76e58034335b66f4a371d9b47da7ecc56fe00a1eec5c484814c28417",
-    "export_sha256": "3d5046b5f8af3953a548482aefb7cac9ed81819a6dc645fda080e661a5ace2d8"
+    "export_sha256": "5c1562b6fb9a36cd4579f50df449aca04eea7dcafd45cb2eca718a95fca59bc2"
   },
   {
     "file": "libero_pro_eval/inference_acceleration_2026_10_11/a8_swiglu_joint_kernel_r1.py",
@@ -180,29 +160,14 @@
     "export_sha256": "9c41964a46df8797d0d9dbda285e950a669db63a1544f0464b308848678894eb"
   },
   {
-    "file": "libero_pro_eval/inference_acceleration_2026_10_11/compact_storage_a8_r3.py",
-    "original_sha256": "a6cf06e7f569d330f2da6e8642574630d85078af167f8cdfd1a890973b04f6b8",
-    "export_sha256": "a6cf06e7f569d330f2da6e8642574630d85078af167f8cdfd1a890973b04f6b8"
-  },
-  {
     "file": "libero_pro_eval/inference_acceleration_2026_10_11/compact_storage_a8_r5.py",
     "original_sha256": "1e1df54c6f341b9da05e097b3c5f25458aab38028d43c3e504f9afa432ce2a17",
     "export_sha256": "1e1df54c6f341b9da05e097b3c5f25458aab38028d43c3e504f9afa432ce2a17"
   },
   {
-    "file": "libero_pro_eval/inference_acceleration_2026_10_11/cuda_ffn_r3.py",
-    "original_sha256": "8b22eb1beed3f7f6caa19f04606d9414d5dabf8eb95b718da32271dc79520706",
-    "export_sha256": "9e1ac5010357ccf6cc96626cdec3644e1b29752b57c4c15b690a817f95230b9f"
-  },
-  {
     "file": "libero_pro_eval/inference_acceleration_2026_10_11/exact_dictionary_decode.py",
     "original_sha256": "f4fe81a38bdea633f82b125fe9708db02bc5f7b30b6cf686659751a4566c4922",
     "export_sha256": "f4fe81a38bdea633f82b125fe9708db02bc5f7b30b6cf686659751a4566c4922"
-  },
-  {
-    "file": "libero_pro_eval/inference_acceleration_2026_10_11/exact_optimizations_a8_shared_r6.py",
-    "original_sha256": "03cd125b3f2b24cae2b587d7ba5713d6425d79b36acab9d58631c01c86889b39",
-    "export_sha256": "da47602034f7d408d69afe58e5e74e11a4324951e1b64eef8969fe71cd497a1f"
   },
   {
     "file": "libero_pro_eval/inference_acceleration_2026_10_11/exact_pointwise.py",
@@ -225,34 +190,9 @@
     "export_sha256": "3c904bf548b508b94091fb92b3fd6031aac3e8412ef6eec3358fb95e8747aff4"
   },
   {
-    "file": "libero_pro_eval/inference_acceleration_2026_10_11/full_backbone_graph_a8_shared_r2.py",
-    "original_sha256": "1912cbe0595fb76b4d53d7aac6454d378c07e989d9035a18c4a14d5809daf3f5",
-    "export_sha256": "c6cc8c18fe9b8bb023f4c9dd8c48807f37dac90d83459615504f973e2cab3b3f"
-  },
-  {
-    "file": "libero_pro_eval/inference_acceleration_2026_10_11/kernel_ffn_r3/codebook_cutlass_binding.cpp",
-    "original_sha256": "39a556a10716435f898c7ffafab1f3641eafb07a8ca547225a8b2e6bd1eac783",
-    "export_sha256": "39a556a10716435f898c7ffafab1f3641eafb07a8ca547225a8b2e6bd1eac783"
-  },
-  {
-    "file": "libero_pro_eval/inference_acceleration_2026_10_11/kernel_ffn_r3/codebook_cutlass_kernel.cu",
-    "original_sha256": "46c7389a876e8a13f07ad54a65e5e133aefb761a88a6b702d46d85be087aa9f6",
-    "export_sha256": "46c7389a876e8a13f07ad54a65e5e133aefb761a88a6b702d46d85be087aa9f6"
-  },
-  {
     "file": "libero_pro_eval/inference_acceleration_2026_10_11/kv_hoist_a8_logical_r2.py",
     "original_sha256": "2aaefcd853b2dc5098f2b6198daf60ce5fa531c7e35119b109f180bd9b64eb34",
     "export_sha256": "926a5dd2be69ff0de1fc49caeea35948f00cd9d67121d3b8498e5baad0c69fe9"
-  },
-  {
-    "file": "libero_pro_eval/inference_acceleration_2026_10_11/language_a8_input_sharing_r1.py",
-    "original_sha256": "d778ebf34a6d58690bc1c3051c08597d029a8386d8f7c629b6f2d2f67666b7b4",
-    "export_sha256": "d778ebf34a6d58690bc1c3051c08597d029a8386d8f7c629b6f2d2f67666b7b4"
-  },
-  {
-    "file": "libero_pro_eval/inference_acceleration_2026_10_11/memory_bounded_a8_shared_r8.py",
-    "original_sha256": "893c67d5991fad5ce57ed021a246aaaf7252121043092f4362b05bdba998de62",
-    "export_sha256": "893c67d5991fad5ce57ed021a246aaaf7252121043092f4362b05bdba998de62"
   },
   {
     "file": "libero_pro_eval/inference_acceleration_2026_10_11/omni_a8_all_rng_snapshot_r1.py",
@@ -308,11 +248,6 @@
     "file": "libero_pro_eval/inference_acceleration_2026_10_11/qkv_shared_aux_r2.py",
     "original_sha256": "4c9424414edac8f567df51c4ec429c6bcbe064e7ffc5aaa80be1539d5506933f",
     "export_sha256": "0d631bc8c22a2b1c768070b23c54c3e7e956c7751a7d41b00892f23fb0f6caaa"
-  },
-  {
-    "file": "libero_pro_eval/inference_acceleration_2026_10_11/qkv_shared_aux_r3.py",
-    "original_sha256": "a257228e4a37a1305b046d8d44a99931d1e622eb201caeadac3ebb14a524a52a",
-    "export_sha256": "7975f14243ae1b48dad95ff1de8a74b006d71eb3830f6d95ce342a522556ae23"
   },
   {
     "file": "libero_pro_eval/inference_acceleration_2026_10_11/whole_model_graph_runtime_r2.py",

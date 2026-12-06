@@ -57,16 +57,16 @@ def install(policy, c):
             y = ext.grouped(aq, sa, *args, spec['config_id'], spec['supply_mode'], spec['promotion_mode'], spec['epilogue_mode'])
             result = [y[i].reshape(1, 41, 1536) for i in range(3)]
             if state['enabled']:
-                diagnostics = []
+                mismatches = []
                 for n, a, b in zip(_names, result, reference):
                     ok = exact(a, b)
                     if not ok:
                         d = a.float() - b.float()
-                        diagnostics.append(dict(layer=n, max_abs=d.abs().max().item(),
+                        mismatches.append(dict(layer=n, max_abs=d.abs().max().item(),
                                                 relative_l2=(d.norm()/b.float().norm().clamp_min(1e-12)).item()))
                     else:
                         state['output_checks'][n] += 1
-                assert not diagnostics, ('GroupedFP8nativeoutputmismatch', diagnostics)
+                assert not mismatches, ('GroupedFP8nativeoutputmismatch', mismatches)
                 state['checks'][_name] += 1
             return result
 

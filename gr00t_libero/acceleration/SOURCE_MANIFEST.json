@@ -252,7 +252,7 @@
   {
     "file": "libero_pro_eval/inference_acceleration_2026_10_11/a8_accuracy_recovery_2026_10_20_r1/int8_sage_mean_parallel_preparation_20261028_r1.py",
     "original_sha256": "157166a5f9683df0e48409355ce50bb3efe90af4e53b4a18ccf33f40ace45b0a",
-    "export_sha256": "157166a5f9683df0e48409355ce50bb3efe90af4e53b4a18ccf33f40ace45b0a"
+    "export_sha256": "06215a40a2e96ba58b492fda7f587802257e0c05fe2cb086459ef47b70e540f2"
   },
   {
     "file": "libero_pro_eval/inference_acceleration_2026_10_11/a8_accuracy_recovery_2026_10_20_r1/int8_sage_mean_parallel_y_20261028_r1.py",
@@ -337,7 +337,7 @@
   {
     "file": "libero_pro_eval/inference_acceleration_2026_10_11/a8_accuracy_recovery_2026_10_20_r1/recovery_sage_single_preparation_fp32_r2.py",
     "original_sha256": "eb7126f63372ba025faf4427911ac030fc105e71472c70787846f53d7cf684df",
-    "export_sha256": "eb7126f63372ba025faf4427911ac030fc105e71472c70787846f53d7cf684df"
+    "export_sha256": "b19ffa3da3b43963671652161bdea3b9c48bf92b80af2517fe94f5d11fd3c65c"
   },
   {
     "file": "libero_pro_eval/inference_acceleration_2026_10_11/a8_accuracy_recovery_2026_10_20_r1/vision_norm_int8_20261028_r1/binding.cpp",
@@ -412,7 +412,7 @@
   {
     "file": "libero_pro_eval/inference_acceleration_2026_10_11/omni_a8_scope_ffdown_runtime_r1.py",
     "original_sha256": "fb4af3b630ddc45647620a2aefa34d2872ecc1bd0db2b14952c71de2c4c95572",
-    "export_sha256": "01f5589f155b14cafd0ec13137f37184aa98a218b9fe3486e4b7238131f07665"
+    "export_sha256": "f5ba4a1e318fdc6f1f363c56f2a3f341bebb0e66ec5fd7100aa69a268dc0a982"
   },
   {
     "file": "libero_pro_eval/inference_acceleration_2026_10_11/omni_backbone_graph_r1.py",

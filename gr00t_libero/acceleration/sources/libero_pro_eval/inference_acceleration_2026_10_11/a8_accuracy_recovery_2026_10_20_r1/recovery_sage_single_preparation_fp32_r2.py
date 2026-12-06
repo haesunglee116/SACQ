@@ -4,10 +4,6 @@ Original arithmetic from SageAttention Apache-2.0 component sources; all actual
 native operands and original Sage output bytes must pass before timing.
 """
 import torch
-import json
-from pathlib import Path
-_MEAN_DIAGNOSTICS=[]
-_MEAN_DIAGNOSTIC_ROOT=None
 import triton
 import triton.language as tl
 
@@ -131,20 +127,6 @@ def operator(q,k,v,tensor_layout='HND',is_causal=False,qk_quant_gran='per_thread
   qq,kk,vv=[torch.nn.functional.pad(x,(0,pad)) if pad else x for x in (q,k,v)]
   refkm=kk.mean(dim=2,keepdim=True)
   assert exact(km,refkm),('SinglePreparationMeanMismatch',q.shape)
-  # Diagnose the rejected internal reduction separately. Production operands
-  # always use the same torch.mean as the pinned official Sage implementation.
-  legacy=None;legacy_record=None
-  if not internal_mean:
-   legacy=prepare(q,k,v,internal_mean=True)
-   if not exact(legacy[-1],refkm):
-    previous=legacy[-1];mask=previous.view(torch.int16)!=refkm.view(torch.int16)
-    legacy_record=dict(shape=list(q.shape),mean_bit_mismatches=int(mask.sum()),mean_values_equal=bool(torch.equal(previous,refkm)),mean_max_abs=float((previous.float()-refkm.float()).abs().max()),old_vs_reference_prepared_operand_bytes=[exact(x,y) for x,y in zip(legacy[:-1],(qo,qs,ko,ks,vo,vs))])
-    if _MEAN_DIAGNOSTIC_ROOT is not None and len(_MEAN_DIAGNOSTICS)<8:
-     root=Path(_MEAN_DIAGNOSTIC_ROOT);root.mkdir(parents=True,exist_ok=True)
-     cap=root/('mean_mismatch_'+str(len(_MEAN_DIAGNOSTICS))+'.pt')
-     torch.save(dict(q=q.detach().cpu(),k=k.detach().cpu(),v=v.detach().cpu(),internal_mean=previous.detach().cpu(),official_mean=refkm.detach().cpu()),cap)
-     legacy_record['saved_input']=str(cap)
-
   refs=core.per_thread_int8_triton(qq,kk,refkm,tensor_layout='HND',BLKQ=128,WARPQ=32,BLKK=64,WARPK=64)
   for name,x,y in zip(('Qint8','Qscale','Kint8','Kscale'),(qo,qs,ko,ks),refs):assert exact(x,y),('SinglePreparationOperandMismatch',name,q.shape)
   refs=core.per_channel_fp8(vv,tensor_layout='HND',scale_max=448.0,smooth_v=False)
@@ -152,21 +134,11 @@ def operator(q,k,v,tensor_layout='HND',is_causal=False,qk_quant_gran='per_thread
  # Original FP32 backend requires contiguous padded HND output.
  o=torch.empty(qo.shape,dtype=q.dtype,device=q.device)
  core.sm89_compile.qk_int8_sv_f8_accum_f32_fuse_v_scale_attn_inst_buf(qo,ko,vo,o,qs,ks,vs,1,int(is_causal),3,sm_scale,0)
- if validate and legacy_record is not None:
-  lq,lqs,lk,lks,lv,lvs,lkm=legacy
-  old=torch.empty_like(o)
-  core.sm89_compile.qk_int8_sv_f8_accum_f32_fuse_v_scale_attn_inst_buf(lq,lk,lv,old,lqs,lks,lvs,1,int(is_causal),3,sm_scale,0)
-  legacy_record['old_vs_official_attention_output_bytes_exact']=exact(old,o)
-  _MEAN_DIAGNOSTICS.append(legacy_record)
-  if _MEAN_DIAGNOSTIC_ROOT is not None:
-   p=Path(_MEAN_DIAGNOSTIC_ROOT)/'MEAN_REDUCTION_DIAGNOSTICS_R2.json';tmp=p.with_suffix('.tmp');tmp.write_text(json.dumps(_MEAN_DIAGNOSTICS,indent=2));tmp.replace(p)
  return o[...,:do]
 
 
 def install(policy,c):
- global _MEAN_DIAGNOSTIC_ROOT
  assert c['sage_single_preparation']['internal_mean'] is False
- _MEAN_DIAGNOSTIC_ROOT=str(Path(c['output_directory'])/'mean_diagnostics_r2')
  import sageattention
  original=sageattention.sageattn_qk_int8_pv_fp8_cuda
  state=dict(enabled=True,calls=0,operand_checks=0,output_checks=0,original_padded_HND_output_checks=0,original=original,recipe='fp32+fp32',V_quant_max=448.0)

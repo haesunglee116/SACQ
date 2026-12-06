@@ -215,11 +215,6 @@
     "export_sha256": "fa5d1cfc8d13701dacfc38e4efd9b1608d1d082e28f4063310e71ccc7a5c54d3"
   },
   {
-    "file": "libero_pro_eval/build_mixed_bit_proxy_settings_v1.py",
-    "original_sha256": "c6a9de1666fd7bc077c9f1e82a5a0be9121ab5ce1ef94482709dc70224e26ebc",
-    "export_sha256": "c6a9de1666fd7bc077c9f1e82a5a0be9121ab5ce1ef94482709dc70224e26ebc"
-  },
-  {
     "file": "libero_pro_eval/Isaac-GR00T-N1.7/gr00t/eval/cosmos_quant_shim.py",
     "original_sha256": "db5bafcbecd90a3cde2b27e89fa13d985284ef186fc8c1246be057574eb4d488",
     "export_sha256": "033bd25875b3da044edaad40f288fd3e941a44cd68a9f32608fa7c69f6cbdc5a"
