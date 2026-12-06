@@ -4,7 +4,7 @@ recursive-include third_party *.txt *.md *.json
 recursive-include gr00t_libero *.py *.json *.csv *.toml *.txt *.cu *.cpp *.cuh *.h *.patch LICENSE
 recursive-include tests *.py
 recursive-include examples *.py *.sh
-recursive-include gr00t_simpler *.py *.json
+recursive-include gr00t_simpler *.py *.json *.csv
 recursive-include tools *.py *.sh
 recursive-include data *.json
 recursive-include .github *.yml

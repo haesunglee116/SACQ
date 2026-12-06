@@ -60,7 +60,7 @@ def gelu_derivative(x: torch.Tensor, approximate: str) -> torch.Tensor:
         )
     raise ValueError(f"unsupported GELU approximation: {approximate!r}")
 
-def main():
+def main(*, google=False):
     ap = argparse.ArgumentParser()
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--ckpt", default=str(PROJ / "models-gr00t-n17-libero/libero_spatial"))
@@ -95,7 +95,7 @@ def main():
     print(f"[m] core={len(core)} attn_blocks={len(attn_prefixes)} ffn={len(ffn)} adaln={len(adaln)}", flush=True)
 
     print(f"[m] checkpoint: {args.ckpt}", flush=True)
-    policy = Gr00tPolicy(EmbodimentTag.resolve("LIBERO_PANDA"),
+    policy = Gr00tPolicy(EmbodimentTag.SIMPLER_ENV_GOOGLE if google else EmbodimentTag.LIBERO_PANDA,
                          args.ckpt, device=args.device, strict=True)
     policy.model.eval()
     for p in policy.model.parameters(): p.requires_grad_(False)
@@ -105,25 +105,26 @@ def main():
                 if "language_model.layers." in n and isinstance(layer, torch.nn.Linear)]
     if len(language) != 112:
         raise RuntimeError(f"Expected 112 language linears, got {len(language)}")
-    before = {n: named[n].weight.detach().cpu().clone() for n in language + core}
-    verify_bf16_weights(policy.model, before)
-    with patched_env(VLM_ENV):
-        replacements = quantize_gr00t_vlm27_dit4(policy.model, group_size=64, device=args.device)
-    if replacements != 0:
-        raise RuntimeError(f"Language/action quantization during statistics: {replacements}")
-    replace_embedding(policy.model, 4, 64, True)
-    quantize_visual_linears(policy.model, nbits=4, group_size=64, device=args.device)
-    verify_bf16_weights(policy.model, before)
-    (out / "statistics_background.json").write_text(json.dumps({
-        "schema": "sacq_dit_statistics_background_v1",
-        "language_weights": "BF16 checkpoint, unchanged",
-        "dit_weights": "BF16 checkpoint, unchanged",
-        "language_linears_verified": len(language), "dit_linears_verified": len(core),
-        "vision_bits": 4, "embedding_bits": 4,
-        "legacy_vlm_overlay": False, "checkpoint": str(args.ckpt),
-    }, indent=2))
-    del before
-    gc.collect(); torch.cuda.empty_cache()
+    if not google:
+        before = {n: named[n].weight.detach().cpu().clone() for n in language + core}
+        verify_bf16_weights(policy.model, before)
+        with patched_env(VLM_ENV):
+            replacements = quantize_gr00t_vlm27_dit4(policy.model, group_size=64, device=args.device)
+        if replacements != 0:
+            raise RuntimeError(f"Language/action quantization during statistics: {replacements}")
+        replace_embedding(policy.model, 4, 64, True)
+        quantize_visual_linears(policy.model, nbits=4, group_size=64, device=args.device)
+        verify_bf16_weights(policy.model, before)
+        (out / "statistics_background.json").write_text(json.dumps({
+            "schema": "sacq_dit_statistics_background_v1",
+            "language_weights": "BF16 checkpoint, unchanged",
+            "dit_weights": "BF16 checkpoint, unchanged",
+            "language_linears_verified": len(language), "dit_linears_verified": len(core),
+            "vision_bits": 4, "embedding_bits": 4,
+            "legacy_vlm_overlay": False, "checkpoint": str(args.ckpt),
+        }, indent=2))
+        del before
+        gc.collect(); torch.cuda.empty_cache()
 
     pair = defaultdict(list); handles = []
     ffn_g, ffn_t = {}, defaultdict(int)
@@ -182,7 +183,7 @@ def main():
     for i, (rid, bb, ai) in enumerate(batches):
         before = {p: len(pair[p]) for p in attn_prefixes}
         _ = run_outputs(policy, move_to_device(bb, device, torch.bfloat16),
-                        move_to_device(ai, device, torch.bfloat16), seed=7000 + i)
+                        move_to_device(ai, device, torch.bfloat16), seed=(170070 if google else 7000) + i)
         calls = {p: len(pair[p]) - before[p] for p in attn_prefixes}
         expected = int(policy.model.config.num_inference_timesteps)
         if any(n != expected for n in calls.values()):

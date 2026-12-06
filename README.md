@@ -12,8 +12,8 @@ SACQ compresses vision-language-action policies by fitting codebooks to the role
 
 | I want to… | Start here |
 |---|---|
-| Generate actions from a LIBERO observation | [Run a policy](QUICKSTART.md#run-a-libero-policy) |
-| Apply SACQ to my own GR00T N1.7 LIBERO checkpoint | [Quantize a checkpoint](QUICKSTART.md#quantize-your-gr00t-checkpoint) |
+| Generate actions from an observation | [LIBERO](QUICKSTART.md#run-a-libero-policy) · [SimplER Google](QUICKSTART.md#run-a-simpler-google-policy) |
+| Apply SACQ to my GR00T N1.7 checkpoint | [LIBERO](QUICKSTART.md#quantize-your-gr00t-checkpoint) · [SimplER Google](QUICKSTART.md#quantize-a-google-robot-checkpoint) |
 
 ## Available artifacts
 

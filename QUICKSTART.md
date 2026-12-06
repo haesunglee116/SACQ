@@ -70,7 +70,29 @@ python -m gr00t_simpler.download_inference --bits 2 --output "$bundle"
 python -m gr00t_simpler.inference --bundle "$bundle" --workspace "$work/workspace" --output "$work/google-action"
 ```
 
-To use your own observation, pass `--request path/to/request.msgpack`. The [calibration archive](https://github.com/haesunglee116/SACQ/releases/download/simpler-google-v1/simpler_google_calibration.tar.gz) contains the 512 training requests, 128 validation requests and the 64 requests used for fitting and allocation. Its manifest maps each split to the observation files.
+For your own Google Robot observation, provide a 320 × 256 RGB frame, the measured end-effector position and quaternion (x, y, z, w), gripper closedness, and instruction.
+
+```bash
+python -m gr00t_simpler.request_io --image camera.png \
+    --position 0.42 0.10 0.23 --quaternion 0 0 0 1 --gripper 0.0 \
+    --instruction "Pick up the can" --output "$work/google.msgpack"
+python -m gr00t_simpler.inference --bundle "$bundle" --workspace "$work/workspace" \
+    --request "$work/google.msgpack" --output "$work/my-google-action"
+```
+
+### Quantize a Google Robot checkpoint
+
+Download the calibration observations once. Choose `--bits 1.5` or `--bits 2` to reuse the corresponding allocation, or add `--allocation search` to find a new allocation for your checkpoint.
+
+```bash
+python -m gr00t_simpler.download_calibration --output "$work/google-calibration"
+python -m gr00t_simpler.quantize --workspace "$work/workspace" --data-root "$work/google-calibration" \
+    --model /path/to/google-robot-bf16 --bits 2 --output "$work/google-quantized"
+python -m gr00t_simpler.inference --workspace "$work/workspace" \
+    --bundle "$work/google-quantized/bundle" --output "$work/google-quantized-action"
+```
+
+The manifest includes 64 fitting/allocation requests, 512 training requests and 128 validation requests. Quantization uses the visible GPUs on one host. Pass `--gpus 1` for one GPU or `--prepare-only` with a separate output directory to verify inputs on CPU.
 
 ## Quantize your GR00T checkpoint
 

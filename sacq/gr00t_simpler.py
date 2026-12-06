@@ -5,6 +5,21 @@ from unittest.mock import patch
 
 def install_weights(model, manifest):
     import torch
+    weights = {}
+    for scope in ('vlm', 'dit'):
+        layers = torch.load(manifest[scope]['path'], map_location='cpu', weights_only=True)
+        if weights.keys() & layers.keys():
+            raise ValueError('Multiple codebooks for the same layer')
+        weights.update(layers)
+    frozen = {row['layer']: row for row in manifest['gptq']}
+    if (len(weights) != manifest['expected_sacq_count'] or len(frozen) != manifest['expected_gptq_count']
+            or len(frozen) != len(manifest['gptq']) or weights.keys() & frozen.keys()):
+        raise ValueError('Incomplete or overlapping layer assignments')
+    return install_layers(model, weights, frozen)
+
+
+def install_layers(model, weights, frozen):
+    import torch
     from gr00t.eval.cosmos_quant_shim import (
         PrecomputedPackedVectorCodebookLinear,
         quantize_gr00t_vlm27_dit4,
@@ -19,16 +34,6 @@ def install_weights(model, manifest):
         'VLM_ROTATION_MODE': 'none', 'VLM_DROP_LM_HEAD': '1',
         'DIT_INCLUDE_ADALN': '0', 'DIT_SKIP_VL_SELF_ATTENTION': '0',
     }
-    weights = {}
-    for scope in ('vlm', 'dit'):
-        layers = torch.load(manifest[scope]['path'], map_location='cpu', weights_only=True)
-        if weights.keys() & layers.keys():
-            raise ValueError('Multiple codebooks for the same layer')
-        weights.update(layers)
-    frozen = {row['layer']: row for row in manifest['gptq']}
-    if (len(weights) != manifest['expected_sacq_count'] or len(frozen) != manifest['expected_gptq_count']
-            or len(frozen) != len(manifest['gptq']) or weights.keys() & frozen.keys()):
-        raise ValueError('Incomplete or overlapping layer assignments')
     biases = {name: model.get_submodule(name).bias for name in (*weights, *frozen)}
     with patch.dict(os.environ, settings):
         quantize_gr00t_vlm27_dit4(model, group_size=64, device=str(device))

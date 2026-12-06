@@ -60,7 +60,8 @@ def export(spec, output):
         cfg['request'] = add(request['path'], 'request.msgpack', request['sha256'])['path']
         if spec['condition'] != 'bf16':
             model = copy.deepcopy(spec['workshop_model'])
-            for key in ('vlm', 'dit', 'vlm_spec', 'dit_spec'):
+            keys = ('vlm', 'dit') if spec['suite'] == 'simpler_google' else ('vlm', 'dit', 'vlm_spec', 'dit_spec')
+            for key in keys:
                 ref = model[key]
                 model[key] = add(ref['path'], 'quantized/' + key + Path(ref['path']).suffix, ref['sha256'])
             for i, ref in enumerate(model['gptq']):
@@ -68,7 +69,7 @@ def export(spec, output):
                 # Retain installation fields, omit historical machine-local metadata.
                 model['gptq'][i] = dict(layer=ref['layer'], bits=ref['bits'], **copied)
             cfg['workshop_model'] = {k: model[k] for k in (
-                'vlm', 'dit', 'vlm_spec', 'dit_spec', 'gptq', 'expected_sacq_count', 'expected_gptq_count')}
+                *keys, 'gptq', 'expected_sacq_count', 'expected_gptq_count')}
         elif 'workshop_model' in spec:
             raise ValueError('BF16 export must not include workshop_model')
         (output / 'inference.json').write_text(json.dumps(cfg, indent=2) + '\n')
