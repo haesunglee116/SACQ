@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
     echo "Usage: spatial_action.sh WORK_DIR NEW_OUTPUT [REQUEST.msgpack]"
-    echo "Use the GR00T policy environment. WORK_DIR contains workspace/ and caches the Spatial bundle in inputs/."
+    echo "Use the GR00T policy environment. WORK_DIR contains workspace/ and caches the Spatial bundle in inputs/spatial/."
 }
 
 if [[ ${1:-} == --help ]]; then
@@ -27,8 +27,9 @@ if [[ -e "$output" || -L "$output" ]]; then
 fi
 
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-python "$repo/gr00t_libero/download_inference.py" --output "$work/inputs"
+bundle="$work/inputs/spatial"
+python "$repo/gr00t_libero/download_inference.py" --suite spatial --output "$bundle"
 request_args=()
 if [[ $# == 3 ]]; then request_args=(--request "$3"); fi
 exec python "$repo/gr00t_libero/inference.py" \
-    --bundle "$work/inputs" --workspace "$work/workspace" --output "$output" "${request_args[@]}"
+    --bundle "$bundle" --workspace "$work/workspace" --output "$output" "${request_args[@]}"
