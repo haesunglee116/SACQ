@@ -298,19 +298,7 @@ def check(cfg,stage):
     if specification.get('benchmark')!='gr00t_libero':raise ValueError('Wrong benchmark scope')
     if specification.get('scientific_settings_complete') is not True:
         raise ValueError('Scientific settings are not resolved; do not infer them')
-    if specification.get('sample_audit_status') not in ('PASS_DISJOINT','APPROVED_DIAGNOSTIC_ONLY'):
-        raise ValueError('Missing development/evaluation sample audit')
-    if specification['sample_audit_status']=='APPROVED_DIAGNOSTIC_ONLY' and (
-        specification.get('diagnostic_only') is not True or specification.get('held_out') is not False):
-        raise ValueError('Diagnostic evidence must not claim held-out status')
-    audit=specification.get('sample_audit_receipt')
-    if not audit or sha(audit['path'])!=audit['sha256']:
-        raise ValueError('Missing or changed sample audit receipt')
-    audit_data=json.loads(Path(audit['path']).read_text())
-    if audit_data.get('schema')=='sacq_sample_audit_v1':
-        sample_audit.validate_receipt(audit_data)
-        if specification['sample_audit_status']!=audit_data['status']:
-            raise ValueError('Protocol/sample audit status mismatch')
+    sample_audit.verified_audit(specification)
     row=cfg['stages'][stage]
     if not row.get('commands') or not row.get('inputs') or not row.get('outputs'):
         raise ValueError('Each stage needs commands, hashed inputs and expected outputs')
@@ -367,13 +355,9 @@ def check(cfg,stage):
             plan_ref={'path':str(config_path.resolve()),'sha256':sha(config_path)}
             if plan_ref not in evaluation_protocol.get('inputs',[]):
                 raise ValueError('Evaluation plan is absent from authorized protocol inputs')
+            if specification['sample_audit_receipt'] != evaluation_protocol.get('sample_audit_receipt'):
+                raise ValueError('Stage and evaluation protocol must identify the same sample audit')
             sample_audit.validate_evaluation(job, evaluation_protocol)
-            if 'sample_audit_status' in evaluation_protocol:
-                for key in ('sample_audit_status', 'sample_audit_receipt'):
-                    if specification[key] != evaluation_protocol[key]:
-                        raise ValueError('Stage and evaluation protocol must identify the same sample audit')
-            elif specification['sample_audit_status'] != 'APPROVED_DIAGNOSTIC_ONLY':
-                raise ValueError('Archived diagnostic plans require an approved diagnostic stage protocol')
             if argv[1]!=str(job['worker_task_index']):
                 raise ValueError('Evaluation task argument differs from plan')
     return specification

@@ -45,6 +45,8 @@ class SampleAuditTests(unittest.TestCase):
         protocol = dict(sample_audit_status='PASS_DISJOINT',
                         sample_audit_receipt=self.write('audit', a.audit(self.spec)))
         self.assertEqual(a.validate_evaluation(plan, protocol)['status'], 'COMPLETE')
+        with self.assertRaisesRegex(ValueError, 'held-out'):
+            a.validate_evaluation(dict(plan, held_out=False), protocol)
         plan['rollout']['episodes_per_task'] = 2
         with self.assertRaisesRegex(ValueError, 'differ from worker'):
             a.validate_evaluation(plan, protocol)
@@ -52,14 +54,15 @@ class SampleAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Unsupported'):
             a.validate_evaluation(plan, protocol)
 
-    def test_diagnostic_approval_cannot_certify_standard_evaluation(self):
-        protocol = dict(sample_audit_status='APPROVED_DIAGNOSTIC_ONLY',
-                        sample_audit_receipt=self.write('approval', {'fixture': True}),
-                        diagnostic_only=True, held_out=False)
-        with self.assertRaisesRegex(ValueError, 'explicit diagnostic labels'):
-            a.validate_evaluation({}, protocol)
-        self.assertEqual(a.validate_evaluation(dict(diagnostic_only=True, held_out=False),
-                                               protocol)['status'], 'COMPLETE_DIAGNOSTIC')
+    def test_evaluation_requires_passing_status_and_matching_receipt(self):
+        receipt = self.write('audit', a.audit(self.spec))
+        for status in (None, 'FAIL', 'APPROVED'):
+            with self.subTest(status=status), self.assertRaisesRegex(ValueError, 'passing'):
+                a.validate_evaluation({}, dict(sample_audit_status=status, sample_audit_receipt=receipt))
+        self.replace('rollout', [self.row])
+        with self.assertRaisesRegex(ValueError, 'failed'):
+            a.validate_evaluation({}, dict(sample_audit_status='PASS_DISJOINT',
+                                           sample_audit_receipt=self.write('audit', a.audit(self.spec))))
 
     def test_policy_call_difference_does_not_hide_overlap(self):
         self.replace('rollout', [dict(self.row, policy_call=99)])

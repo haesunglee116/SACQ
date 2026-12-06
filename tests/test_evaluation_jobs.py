@@ -25,7 +25,7 @@ class EvaluationJobTests(unittest.TestCase):
             paired_initial_observation_sha256={}, suites=['suite'], selected_suites=['suite'],
             method='final_seed17', reset_identity_status='PASS', rollout_authorized=False,
             render_reference_mode='same_process_saved_rng_exact', condition='bf16',
-            diagnostic_only=True, held_out=False, language_action_nominal_bpw=16)
+            language_action_nominal_bpw=16)
         self.spec = dict(schema='sacq_worker_build_v1', workspace=str(self.root), tasks=tasks, plan=plan)
 
     def file(self, name, text):
@@ -42,7 +42,7 @@ class EvaluationJobTests(unittest.TestCase):
         ref = self.file('calibration.json', json.dumps(job))
         outputs = dict(vlm=self.file('vlm.pt', 'vlm overlay'), dit=self.file('dit.pt', 'dit overlay'))
         completion = self.file('TRAINING_COMPLETE.json', json.dumps(dict(
-            status='COMPLETE_DIAGNOSTIC', job_sha256=ref['sha256'], updates=1, outputs=outputs)))
+            status='COMPLETE', job_sha256=ref['sha256'], updates=1, outputs=outputs)))
         spec['calibration'] = dict(job=ref, completion=completion,
             vlm_spec=self.file('vlm.txt', 'a=16'), dit_spec=self.file('dit.txt', 'b=16'))
         return spec
@@ -130,11 +130,6 @@ class EvaluationJobTests(unittest.TestCase):
         spec['calibration']['dit_spec'] = self.file('current.txt', '# generated\nb=16\n')
         result = jobs.Builder().build('evaluation', spec)
         self.assertEqual(result['workshop_model']['expected_sacq_count'], 1)
-
-    def test_standard_plan_needs_no_diagnostic_labels(self):
-        del self.spec['plan']['diagnostic_only'], self.spec['plan']['held_out']
-        self.assertEqual(jobs.Builder().build('evaluation', self.spec), self.spec['plan'])
-
 
 if __name__ == '__main__':
     unittest.main()

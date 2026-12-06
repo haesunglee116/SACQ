@@ -32,11 +32,10 @@ class PresetTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '111'):
             apply('index', binding)
 
-    def test_rollout_settings_without_default_evidence_labels(self):
+    def test_evaluation_preset_fields(self):
         result = apply('evaluation', {'plan': {}})
         self.assertEqual(result['plan']['rollout']['environment_seed'], 17)
-        self.assertNotIn('held_out', result['plan'])
-        self.assertNotIn('diagnostic_only', result['plan'])
+        self.assertEqual(set(result['plan']), {'rollout', 'method', 'language_action_nominal_bpw'})
 
     def test_allocation_is_actual_recorded_331_codebooks(self):
         import csv

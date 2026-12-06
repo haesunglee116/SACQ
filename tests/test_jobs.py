@@ -40,7 +40,7 @@ class JobBuilderTests(unittest.TestCase):
         for row in index['targets']:
             outputs.append(dict(self.file('corrected_'+row['layer']+'.pt', 'corrected'),
                 layer=row['layer'], job_sha256=source['sha256'], indices_only_verified=True))
-        complete = self.file('complete.json', json.dumps(dict(status='COMPLETE_DIAGNOSTIC',
+        complete = self.file('complete.json', json.dumps(dict(status='COMPLETE',
             job_sha256=source['sha256'], outputs=outputs)))
         spec = copy.deepcopy(self.spec)
         spec['job'].update(out=str(self.root/'calibration'), local_qa=str(self.root/'qa'),
@@ -234,7 +234,7 @@ class JobBuilderTests(unittest.TestCase):
             output = copy.deepcopy(next(r for r in completion['outputs'] if r['layer'] == target['layer']))
             output['job_sha256'] = job_ref['sha256']
             receipt = self.file(f'shard_{i}_complete.json', json.dumps(dict(
-                status='COMPLETE_DIAGNOSTIC', job_sha256=job_ref['sha256'], outputs=[output])))
+                status='COMPLETE', job_sha256=job_ref['sha256'], outputs=[output])))
             shards.append(dict(job=job_ref, completion=receipt))
         spec['index_shards'] = shards
         return spec

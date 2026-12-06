@@ -194,7 +194,7 @@ class Builder:
             for shard in spec['index_shards']:
                 source = self.json(shard['job'])
                 complete = self.json(shard['completion'])
-                if complete.get('status') not in ('COMPLETE', 'COMPLETE_DIAGNOSTIC') or complete.get('job_sha256') != shard['job']['sha256']:
+                if complete.get('status') != 'COMPLETE' or complete.get('job_sha256') != shard['job']['sha256']:
                     raise ValueError('Index completion does not belong to the completed job')
                 settings = validate_index(source.get('index_settings'))
                 if reference_index_settings is None:
@@ -293,7 +293,7 @@ class Builder:
             calibration = spec['calibration']
             job = self.json(calibration['job'])
             complete = self.json(calibration['completion'])
-            if complete.get('status') not in ('COMPLETE', 'COMPLETE_DIAGNOSTIC') or complete.get('job_sha256') != calibration['job']['sha256']:
+            if complete.get('status') != 'COMPLETE' or complete.get('job_sha256') != calibration['job']['sha256']:
                 raise ValueError('Calibration completion identity mismatch')
             if complete.get('updates') != job['training']['expected_updates']:
                 raise ValueError('Calibration completion budget mismatch')

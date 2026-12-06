@@ -43,7 +43,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(receipt['execution_status'],'FAILED')
 
     def test_execution_lease_rejects_duplicate_and_unresolved_running(self):
-        root=self.root/'evaluation_root';root.mkdir()
+        root=self.root/'evaluation_root'
         with p.evaluation_execution(root,'fixture'):
             with self.assertRaises(BlockingIOError):
                 with p.evaluation_execution(root,'fixture'):pass
@@ -54,7 +54,7 @@ class PipelineTests(unittest.TestCase):
     def test_managed_rollout_requires_checked_protocol(self):
         self.prepare_managed_evaluation()
         changed=json.loads((self.root/'evaluation_root/protocol.json').read_text())
-        changed['held_out']=True
+        changed['benchmark']='changed'
         self.write('evaluation_root/protocol.json',changed)
         with self.assertRaisesRegex(ValueError,'identity mismatch'):p.check(self.cfg,'evaluation')
 
@@ -90,12 +90,12 @@ class PipelineTests(unittest.TestCase):
         base=json.loads((self.root/'protocol.json').read_text())
         base['inputs']=[self.ref('audit.json')]
         self.write('protocol.json',base);self.cfg['protocol_manifest']=self.ref('protocol.json')
-        for update in ({'held_out':True},{'inputs':[]}):
+        for update in ({'benchmark':'changed'},{'inputs':[]}):
             extension=dict(base,**update);self.write('extension.json',extension)
             self.cfg['stages']['evaluation']['protocol_manifest']=self.ref('extension.json')
             with self.assertRaises(ValueError):p.stage_protocol(self.cfg,'evaluation')
 
-    def prepare_disjoint_audit(self):
+    def make_audit(self):
         spec=importlib.util.spec_from_file_location('public_audit',MODULE.with_name('sample_audit.py'))
         audit=importlib.util.module_from_spec(spec); spec.loader.exec_module(audit)
         self.write('registry.json',dict(schema='sacq_task_registry_v1',
@@ -108,37 +108,35 @@ class PipelineTests(unittest.TestCase):
         receipt=audit.audit(dict(schema='sacq_sample_audit_spec_v1',
             task_registry=self.ref('registry.json'),stages=stages))
         self.write('audit.json',receipt)
-        protocol=json.loads((self.root/'protocol.json').read_text())
-        del protocol['diagnostic_only'], protocol['held_out']
-        protocol.update(sample_audit_status='PASS_DISJOINT',sample_audit_receipt=self.ref('audit.json'))
-        self.write('protocol.json',protocol); self.cfg['protocol_manifest']=self.ref('protocol.json')
 
     def test_managed_standard_evaluation(self):
-        self.prepare_disjoint_audit()
-        plan = self.job('evaluation')
-        del plan['diagnostic_only'], plan['held_out']
-        plan['rollout'] = dict(episodes_per_task=1, environment_seed=17)
-        self.replace_job('evaluation', plan)
-        self.write('evaluation_root/tasks.json', [dict(benchmark_family='fixture', task='task')])
         self.prepare_managed_evaluation()
         p.check(self.cfg, 'evaluation')
 
     def test_public_audit_recomputed_before_execution(self):
-        self.prepare_disjoint_audit()
         p.check(self.cfg,'fitting')
         self.write('fitting_samples.json',{})
         with self.assertRaisesRegex(ValueError,'Manifest identity mismatch'):
             p.check(self.cfg,'fitting')
+
+    def test_stage_rejects_unverified_receipt_with_passing_status(self):
+        self.write('audit.json', {'status': 'PASS_DISJOINT'})
+        protocol = json.loads((self.root/'protocol.json').read_text())
+        protocol['sample_audit_receipt'] = self.ref('audit.json')
+        self.write('protocol.json', protocol)
+        self.cfg['protocol_manifest'] = self.ref('protocol.json')
+        with self.assertRaisesRegex(ValueError, 'Unsupported'):
+            p.check(self.cfg, 'fitting')
 
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root=Path(self.tmp.name)
         p.atomic(self.root/'SOURCE_RECEIPT.json',{'sources':[]})
-        self.write('audit.json',{'synthetic_test_only':True})
+        self.make_audit()
+        self.write('evaluation_root/tasks.json', [dict(benchmark_family='fixture', task='task')])
         protocol={'benchmark':'gr00t_libero','scientific_settings_complete':True,
-                  'sample_audit_status':'APPROVED_DIAGNOSTIC_ONLY','diagnostic_only':True,
-                  'held_out':False,'sample_audit_receipt':self.ref('audit.json')}
+                  'sample_audit_status':'PASS_DISJOINT','sample_audit_receipt':self.ref('audit.json')}
         self.write('protocol.json',protocol)
         self.cfg={'schema':'sacq_gr00t_libero_execution_v1','workspace':str(self.root),
                   'python':sys.executable,'protocol_manifest':self.ref('protocol.json'),'stages':{}}
@@ -169,17 +167,17 @@ class PipelineTests(unittest.TestCase):
                         local_qa='qa', cached_launcher='launcher', batch_cache='cache',
                         local_output='local_output', suite='suite', tag='tag', training={'synthetic': True})
         return dict(root=str(self.root/'evaluation_root'), worker_task_index=0,
-                    rollout={'synthetic': True}, sources=['synthetic'], repo='repo',
-                    worker_source='worker', socket_root='sockets', condition='condition',
-                    diagnostic_only=True, held_out=False)
+                    rollout=dict(episodes_per_task=1, environment_seed=17), sources=['synthetic'], repo='repo',
+                    worker_source='worker', socket_root='sockets', condition='condition')
 
     def replace_job(self, stage, job):
         self.write(stage+'.json', job)
         self.cfg['stages'][stage]['inputs']=[self.ref(stage+'.json')]
 
     def authorize_evaluation(self, register=True):
-        self.write('evaluation_root/protocol.json',
-                   {'inputs': [self.ref('evaluation.json')] if register else []})
+        protocol=json.loads((self.root/'protocol.json').read_text())
+        protocol['inputs']=[self.ref('evaluation.json')] if register else []
+        self.write('evaluation_root/protocol.json',protocol)
         self.write('evaluation_root/EXECUTION_RECEIPT.json',
                    {'execution_status': 'RUNNING',
                     'protocol_sha256': self.ref('evaluation_root/protocol.json')['sha256']})

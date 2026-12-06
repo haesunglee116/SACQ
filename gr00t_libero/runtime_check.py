@@ -51,7 +51,6 @@ def probe(workspace, python, timeout_seconds, progress_path=None):
           " print(json.dumps({'event':'import_started','module':name}),flush=True)\n"
           ' start=time.monotonic();importlib.import_module(name)\n'
           " print(json.dumps({'event':'import_completed','module':name,'seconds':time.monotonic()-start}),flush=True)\n")
-    # A new file is required so a diagnostic never truncates existing evidence.
     stream = nullcontext(None) if progress_path is None else Path(progress_path).open('x+', encoding='utf-8')
     with stream as progress:
         try:
